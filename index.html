@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roof Truss Fabrication Cost Estimator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 18L12 6l10 12" />
+            <path d="M2 18h20" />
+            <path d="M12 6v12" />
+            <path d="M7 12l5 6 5-6" />
+          </svg>
+        </div>
+        <div>
+          <h1>Roof Truss Cost Estimator</h1>
+          <p class="subtitle">Terrace Shed Fabrication &amp; Materials Calculator</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <button id="btnReset" class="btn btn-ghost" type="button">Reset Defaults</button>
+        <button id="btnPrint" class="btn btn-primary" type="button">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <!-- Step Navigation -->
+    <nav class="step-nav no-print" aria-label="Calculator steps">
+      <button class="step-btn active" data-step="1" type="button">
+        <span class="step-num">1</span>
+        <span class="step-label">Roof &amp; Dimensions</span>
+      </button>
+      <button class="step-btn" data-step="2" type="button">
+        <span class="step-num">2</span>
+        <span class="step-label">Structure &amp; Materials</span>
+      </button>
+      <button class="step-btn" data-step="3" type="button">
+        <span class="step-num">3</span>
+        <span class="step-label">Market Rates</span>
+      </button>
+      <button class="step-btn" data-step="4" type="button">
+        <span class="step-num">4</span>
+        <span class="step-label">Cost Estimate &amp; BOQ</span>
+      </button>
+      <button class="step-btn" data-step="5" type="button">
+        <span class="step-num">5</span>
+        <span class="step-label">Materials Schedule</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Persistent Live Summary Strip -->
+  <div class="live-strip">
+    <div class="live-strip-inner">
+      <div class="strip-metric">
+        <span class="strip-label">Estimated Total</span>
+        <strong id="stripTotal">₹0</strong>
+      </div>
+      <div class="strip-metric">
+        <span class="strip-label">Cost / SFT (Actual)</span>
+        <strong id="stripPerSft">₹0</strong>
+      </div>
+      <div class="strip-metric">
+        <span class="strip-label">Roof Area</span>
+        <strong id="stripArea">0 SFT</strong>
+      </div>
+      <div class="strip-metric">
+        <span class="strip-label">Structural Steel</span>
+        <strong id="stripSteel">0 kg</strong>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- STEP 1: ROOF & DIMENSIONS -->
+    <section class="step-page active" id="step-1">
+      <div class="page-head">
+        <div>
+          <h2>Step 1: Roof Style &amp; Dimensions</h2>
+          <p>Choose your roof layout, enter overall shed dimensions, and set post counts.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Roof Style</h3>
+          <div class="chala-grid" role="radiogroup" aria-label="Roof Style">
+            <button type="button" class="choice-card" data-chala="1">
+              <strong>1-Chala</strong>
+              <span>Single Slope Shed</span>
+            </button>
+            <button type="button" class="choice-card" data-chala="2">
+              <strong>2-Chala</strong>
+              <span>Gable / Dual Slope</span>
+            </button>
+            <button type="button" class="choice-card" data-chala="3">
+              <strong>3-Chala</strong>
+              <span>Half-Hipped Roof</span>
+            </button>
+            <button type="button" class="choice-card" data-chala="4">
+              <strong>4-Chala</strong>
+              <span>Full Hipped Roof</span>
+            </button>
+          </div>
+
+          <h3 class="mt-20">Roof Truss Dimensions</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="length">Length (ft)</label>
+              <input type="number" id="length" min="10" step="1" />
+            </div>
+            <div class="field">
+              <label for="breadth">Breadth (ft)</label>
+              <input type="number" id="breadth" min="10" step="1" />
+            </div>
+            <div class="field">
+              <label for="extLength">Extra Extension — Length (ft)</label>
+              <input type="number" id="extLength" min="0" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="extBreadth">Extra Extension — Breadth (ft)</label>
+              <input type="number" id="extBreadth" min="0" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="postLengthSide">No. of Post (Length Side)</label>
+              <input type="number" id="postLengthSide" min="2" step="1" />
+            </div>
+            <div class="field">
+              <label for="postBreadthSide">No. of Post (Breadth Side)</label>
+              <input type="number" id="postBreadthSide" min="2" step="1" />
+            </div>
+            <div class="field">
+              <label for="middlePillars">Middle Pillars (if required)</label>
+              <input type="number" id="middlePillars" min="0" step="1" />
+            </div>
+            <div class="field">
+              <label for="rafterAngle">Rafter Slope Angle (°)</label>
+              <input type="number" id="rafterAngle" min="5" max="45" step="1" />
+            </div>
+          </div>
+
+          <div class="field mt-16">
+            <label>Slope Direction</label>
+            <div class="segmented">
+              <button type="button" class="seg-btn" data-slope="length">Along Length</button>
+              <button type="button" class="seg-btn" data-slope="breadth">Along Breadth</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head-row">
+            <h3>Live Blueprint Preview</h3>
+            <span class="badge" id="blueprintBadge">4-Chala · 15°</span>
+          </div>
+          <div class="svg-wrap" id="svgPreview"></div>
+          <div class="mini-stats">
+            <div>
+              <span>Actual Area</span>
+              <strong id="statActualArea">0 SFT</strong>
+            </div>
+            <div>
+              <span>Extended Area</span>
+              <strong id="statExtArea">0 SFT</strong>
+            </div>
+            <div>
+              <span>Total Posts</span>
+              <strong id="statTotalPosts">0</strong>
+            </div>
+            <div>
+              <span>Truss Peak Rise</span>
+              <strong id="statRise">0 ft</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer no-print">
+        <div></div>
+        <button class="btn btn-primary next-step" data-goto="2" type="button">Next: Structure &amp; Materials →</button>
+      </div>
+    </section>
+
+    <!-- STEP 2: STRUCTURE & MATERIALS -->
+    <section class="step-page" id="step-2">
+      <div class="page-head">
+        <div>
+          <h2>Step 2: Structure &amp; Material Options</h2>
+          <p>Select pipe types, sheet profiles, section sizes, and truss framing counts.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Material &amp; Finish Preferences</h3>
+          <div class="toggle-list">
+            <label class="toggle-row">
+              <div>
+                <strong>Use GI Pipe (Galvanized Iron)</strong>
+                <small>Uses GI pipe rate and skips anti-rust primer &amp; painting</small>
+              </div>
+              <input type="checkbox" id="useGiPipe" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Branded MS Pipe</strong>
+                <small>Applies branded MS pipe rate when using Mild Steel</small>
+              </div>
+              <input type="checkbox" id="msPipeBranded" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Use Round Pipes</strong>
+                <small>Switches steel calculations from square tubes to round pipes</small>
+              </div>
+              <input type="checkbox" id="useRoundPipe" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Include MS/GI Support Posts</strong>
+                <small>Includes vertical posts, 10mm base plates, and anchor bolts</small>
+              </div>
+              <input type="checkbox" id="msPostEnabled" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Include Side Railing Girder</strong>
+                <small>Adds perimeter lattice girder framing around all 4 sides</small>
+              </div>
+              <input type="checkbox" id="sideGirderEnabled" />
+            </label>
+            <label class="toggle-row">
+              <div>
+                <strong>Include PVC Fascia Border</strong>
+                <small>Adds decorative perimeter fascia trim</small>
+              </div>
+              <input type="checkbox" id="fasciaEnabled" />
+            </label>
+          </div>
+
+          <div class="form-grid mt-20">
+            <div class="field">
+              <label for="sheetProfile">Roof Sheet Profile</label>
+              <select id="sheetProfile">
+                <option value="double_ribbed">Double-Ribbed Profile</option>
+                <option value="tile">Tile Profile (+15%)</option>
+                <option value="corrugated">Corrugated Sheet (-20%)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sheetBrand">Roof Sheet Brand Tier</label>
+              <select id="sheetBrand">
+                <option value="low">Standard / Economy Brand</option>
+                <option value="top">Premium / Top Brand</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Pipe &amp; Framing Specifications</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="postHeight">Post Height (ft)</label>
+              <input type="number" id="postHeight" min="1" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="postSize">Post Pipe Size (mm)</label>
+              <input type="number" id="postSize" min="25" step="1" />
+            </div>
+            <div class="field">
+              <label for="postThickness">Post Pipe Thickness (mm)</label>
+              <input type="number" id="postThickness" min="1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="trussPipeSize">Rafter &amp; Tie Pipe Size (mm)</label>
+              <input type="number" id="trussPipeSize" min="20" step="1" />
+            </div>
+            <div class="field">
+              <label for="trussPipeThickness">Rafter Pipe Thickness (mm)</label>
+              <input type="number" id="trussPipeThickness" min="1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="webPipeSize">Web &amp; Diagonal Pipe Size (mm)</label>
+              <input type="number" id="webPipeSize" min="15" step="1" />
+            </div>
+            <div class="field">
+              <label for="webPipeThickness">Web Pipe Thickness (mm)</label>
+              <input type="number" id="webPipeThickness" min="1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="trussRailingCount">Total Truss Railings</label>
+              <input type="number" id="trussRailingCount" min="2" step="1" />
+            </div>
+            <div class="field">
+              <label for="verticalWebCount">Vertical Web Members / Truss</label>
+              <input type="number" id="verticalWebCount" min="2" step="2" />
+            </div>
+            <div class="field">
+              <label for="purlinCount">Upper Purlins (No.)</label>
+              <input type="number" id="purlinCount" min="2" step="1" />
+            </div>
+            <div class="field">
+              <label for="lowerPurlinCount">Lower Purlins (No.)</label>
+              <input type="number" id="lowerPurlinCount" min="0" step="1" />
+            </div>
+            <div class="field">
+              <label for="sheetLength">Roof Sheet Length (ft)</label>
+              <input type="number" id="sheetLength" min="6" step="1" />
+            </div>
+            <div class="field">
+              <label for="sheetThickness">Roof Sheet Thickness (mm)</label>
+              <input type="number" id="sheetThickness" min="0.3" step="0.05" />
+            </div>
+            <div class="field">
+              <label for="gutterWidth">Gutter Width (inch)</label>
+              <input type="number" id="gutterWidth" min="4" step="1" />
+            </div>
+            <div class="field">
+              <label for="ridgeCapWidth">Ridge Cap Width (inch)</label>
+              <input type="number" id="ridgeCapWidth" min="8" step="1" />
+            </div>
+            <div class="field">
+              <label for="girderHeight">Side Girder Height (inch)</label>
+              <input type="number" id="girderHeight" min="4" step="1" />
+            </div>
+            <div class="field">
+              <label for="girderGap">Side Girder Web Gap (ft)</label>
+              <input type="number" id="girderGap" min="1" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="fasciaWidth">Fascia Width (inch)</label>
+              <input type="number" id="fasciaWidth" min="4" step="1" />
+            </div>
+            <div class="field">
+              <label for="fasciaThickness">Fascia Thickness (mm)</label>
+              <input type="number" id="fasciaThickness" min="4" step="1" />
+            </div>
+          </div>
+
+          <div id="hipSection" class="hip-box mt-20">
+            <h4>3 &amp; 4-Chala Hip Geometry</h4>
+            <div class="form-grid">
+              <div class="field">
+                <label for="hipPercent">Hip Slope % (Each Side)</label>
+                <input type="number" id="hipPercent" min="5" max="45" step="1" />
+              </div>
+              <div class="field">
+                <label for="hipSideWebCount">Side Hip Web Members</label>
+                <input type="number" id="hipSideWebCount" min="1" step="1" />
+              </div>
+              <div class="field">
+                <label for="hipMiddleWebCount">Middle Hip Web Members</label>
+                <input type="number" id="hipMiddleWebCount" min="1" step="1" />
+              </div>
+              <div class="field">
+                <label>Hip Purlins (Auto)</label>
+                <input type="text" id="hipPurlinAuto" readonly class="readonly-input" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step-footer no-print">
+        <button class="btn btn-ghost prev-step" data-goto="1" type="button">← Back: Roof &amp; Dimensions</button>
+        <button class="btn btn-primary next-step" data-goto="3" type="button">Next: Market Rates →</button>
+      </div>
+    </section>
+
+    <!-- STEP 3: MARKET RATES -->
+    <section class="step-page" id="step-3">
+      <div class="page-head">
+        <div>
+          <h2>Step 3: Current Market Rates</h2>
+          <p>Adjust local supplier rates and labour indices to match current prices in your city.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item / Cost Category</th>
+                <th style="width: 220px;">Current Rate / Index (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="ratesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-footer no-print">
+        <button class="btn btn-ghost prev-step" data-goto="2" type="button">← Back: Structure &amp; Materials</button>
+        <button class="btn btn-primary next-step" data-goto="4" type="button">Next: Cost Estimate &amp; BOQ →</button>
+      </div>
+    </section>
+
+    <!-- STEP 4: COST ESTIMATE & BOQ -->
+    <section class="step-page" id="step-4">
+      <div class="page-head">
+        <div>
+          <h2>Step 4: Cost Estimate &amp; Bill of Quantities</h2>
+          <p>Complete project cost breakdown across materials, labour, and power.</p>
+        </div>
+        <div class="no-print">
+          <button id="btnExportBoq" class="btn btn-outline" type="button">Export BOQ (CSV)</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card highlight">
+          <span>Total Fabrication Cost</span>
+          <strong id="kpiTotal">₹0</strong>
+          <small id="kpiMatLabSplit">Materials ₹0 · Labour ₹0</small>
+        </div>
+        <div class="kpi-card">
+          <span>Cost / SFT (Actual Area)</span>
+          <strong id="kpiPerSftActual">₹0</strong>
+          <small id="kpiActualArea">0 SFT</small>
+        </div>
+        <div class="kpi-card">
+          <span>Cost / SFT (Extended Area)</span>
+          <strong id="kpiPerSftExt">₹0</strong>
+          <small id="kpiExtArea">0 SFT</small>
+        </div>
+        <div class="kpi-card">
+          <span>Total Structural Steel</span>
+          <strong id="kpiSteel">0 kg</strong>
+          <small id="kpiSteelSub">0 MT · Roof Sheets 0 kg</small>
+        </div>
+      </div>
+
+      <div class="grid-2 mt-20">
+        <div class="card">
+          <h3>Summary of Works</h3>
+          <div class="table-wrap">
+            <table class="data-table compact">
+              <thead>
+                <tr>
+                  <th>Work Head</th>
+                  <th class="num">Materials</th>
+                  <th class="num">Labour</th>
+                  <th class="num">Total</th>
+                  <th class="num">₹ / SFT</th>
+                </tr>
+              </thead>
+              <tbody id="worksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Cost Breakdown by Category</h3>
+          <div id="categoryBars" class="bar-list"></div>
+        </div>
+      </div>
+
+      <div class="card mt-20">
+        <div class="card-head-row">
+          <h3>Bill of Quantities (29 Items)</h3>
+          <div class="table-controls no-print">
+            <input type="search" id="boqSearch" placeholder="Search items..." />
+            <select id="boqCategoryFilter">
+              <option value="all">All Categories</option>
+              <option value="Pipes & Tubes">Pipes &amp; Tubes</option>
+              <option value="Plates & Flats">Plates &amp; Flats</option>
+              <option value="Roofing & Aux">Roofing &amp; Aux</option>
+              <option value="Drainage">Drainage</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Painting">Painting</option>
+              <option value="Labour">Labour</option>
+              <option value="Power">Power</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 46px;">#</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th class="num">Quantity</th>
+                <th>Unit</th>
+                <th class="num">Rate (₹)</th>
+                <th class="num">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="boqTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-footer no-print">
+        <button class="btn btn-ghost prev-step" data-goto="3" type="button">← Back: Market Rates</button>
+        <button class="btn btn-primary next-step" data-goto="5" type="button">Next: Materials Schedule →</button>
+      </div>
+    </section>
+
+    <!-- STEP 5: MATERIALS SCHEDULE -->
+    <section class="step-page" id="step-5">
+      <div class="page-head">
+        <div>
+          <h2>Step 5: Truss Materials Procurement Schedule</h2>
+          <p>Dual-unit order list (length/pieces alongside weight in kg) for purchasing and fabrication.</p>
+        </div>
+        <div class="no-print">
+          <button id="btnExportMat" class="btn btn-outline" type="button">Export Schedule (CSV)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 46px;">#</th>
+                <th>Material Description</th>
+                <th class="num">Order Qty (Primary)</th>
+                <th>Unit</th>
+                <th class="num">Weight / Alt Qty</th>
+                <th>Unit</th>
+              </tr>
+            </thead>
+            <tbody id="matScheduleBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="step-footer no-print">
+        <button class="btn btn-ghost prev-step" data-goto="4" type="button">← Back: Cost Estimate &amp; BOQ</button>
+        <button class="btn btn-primary" id="btnPrintBottom" type="button">Print / Save PDF Quote</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
