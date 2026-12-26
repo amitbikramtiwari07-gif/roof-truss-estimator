@@ -4,546 +4,1713 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Roof Truss Fabrication Cost Estimator</title>
-  <link rel="stylesheet" href="styles.css" />
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Iconify -->
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-block {
+        display: block !important;
+      }
+      .print-break-inside {
+        break-inside: avoid;
+      }
+      header {
+        background: #0f172a !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
 </head>
-<body>
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 18L12 6l10 12" />
-            <path d="M2 18h20" />
-            <path d="M12 6v12" />
-            <path d="M7 12l5 6 5-6" />
-          </svg>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+      <iconify-icon icon="lucide:check-circle-2" class="text-emerald-400 text-lg"></iconify-icon>
+      <span id="toastMsg">Updated</span>
+    </div>
+  </div>
+
+  <!-- Top Header & 5-Page Navigation -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0">
+          <iconify-icon icon="lucide:drafting-compass" class="text-2xl"></iconify-icon>
         </div>
         <div>
-          <h1>Roof Truss Cost Estimator</h1>
-          <p class="subtitle">Terrace Shed Fabrication &amp; Materials Calculator</p>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            Roof Truss Fabrication Cost Estimator
+          </h1>
+          <p class="text-xs text-slate-400 font-medium">
+            Structural Steel, Roofing Sheets &amp; Fabrication Quote Calculator
+          </p>
         </div>
       </div>
 
-      <div class="header-actions no-print">
-        <button id="btnReset" class="btn btn-ghost" type="button">Reset Defaults</button>
-        <button id="btnPrint" class="btn btn-primary" type="button">Print / Save PDF</button>
-      </div>
+      <!-- 5-Step Navigation Buttons -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-print" aria-label="Estimator Steps">
+        <button type="button" data-page="1" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">1</span>
+          <span>Roof &amp; Dimensions</span>
+        </button>
+        <button type="button" data-page="2" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">2</span>
+          <span>Structure &amp; Materials</span>
+        </button>
+        <button type="button" data-page="3" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">3</span>
+          <span>Market Rates</span>
+        </button>
+        <button type="button" data-page="4" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">4</span>
+          <span>Cost Estimate &amp; BOQ</span>
+        </button>
+        <button type="button" data-page="5" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
+          <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">5</span>
+          <span>Materials Schedule</span>
+        </button>
+      </nav>
     </div>
-
-    <!-- Step Navigation -->
-    <nav class="step-nav no-print" aria-label="Calculator steps">
-      <button class="step-btn active" data-step="1" type="button">
-        <span class="step-num">1</span>
-        <span class="step-label">Roof &amp; Dimensions</span>
-      </button>
-      <button class="step-btn" data-step="2" type="button">
-        <span class="step-num">2</span>
-        <span class="step-label">Structure &amp; Materials</span>
-      </button>
-      <button class="step-btn" data-step="3" type="button">
-        <span class="step-num">3</span>
-        <span class="step-label">Market Rates</span>
-      </button>
-      <button class="step-btn" data-step="4" type="button">
-        <span class="step-num">4</span>
-        <span class="step-label">Cost Estimate &amp; BOQ</span>
-      </button>
-      <button class="step-btn" data-step="5" type="button">
-        <span class="step-num">5</span>
-        <span class="step-label">Materials Schedule</span>
-      </button>
-    </nav>
   </header>
 
-  <!-- Persistent Live Summary Strip -->
-  <div class="live-strip">
-    <div class="live-strip-inner">
-      <div class="strip-metric">
-        <span class="strip-label">Estimated Total</span>
-        <strong id="stripTotal">₹0</strong>
+  <!-- Persistent Live Estimate Strip -->
+  <div class="bg-white border-b border-slate-200 shadow-xs sticky top-[64px] sm:top-[68px] z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-7">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Estimated Total Cost</div>
+          <div id="stripTotalCost" class="text-base sm:text-lg font-extrabold text-indigo-700 tabular-nums leading-tight">₹0.00</div>
+        </div>
+        <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Cost / SFT (Actual)</div>
+          <div id="stripCostPerSft" class="text-sm sm:text-base font-bold text-slate-800 tabular-nums leading-tight">₹0.00</div>
+        </div>
+        <div class="h-7 w-px bg-slate-200 hidden sm:block"></div>
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Roof Area (Actual / Ext.)</div>
+          <div id="stripArea" class="text-sm sm:text-base font-semibold text-slate-700 tabular-nums leading-tight">10,400 / 10,824 SFT</div>
+        </div>
       </div>
-      <div class="strip-metric">
-        <span class="strip-label">Cost / SFT (Actual)</span>
-        <strong id="stripPerSft">₹0</strong>
-      </div>
-      <div class="strip-metric">
-        <span class="strip-label">Roof Area</span>
-        <strong id="stripArea">0 SFT</strong>
-      </div>
-      <div class="strip-metric">
-        <span class="strip-label">Structural Steel</span>
-        <strong id="stripSteel">0 kg</strong>
+
+      <div class="flex items-center gap-2">
+        <button id="btnResetAll" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:rotate-ccw" class="text-sm"></iconify-icon>
+          <span>Reset All</span>
+        </button>
       </div>
     </div>
   </div>
 
-  <main class="container">
-    <!-- STEP 1: ROOF & DIMENSIONS -->
-    <section class="step-page active" id="step-1">
-      <div class="page-head">
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- =================================================================== -->
+    <!-- PAGE 1: ROOF & DIMENSIONS                                           -->
+    <!-- =================================================================== -->
+    <section id="page-1" class="page-view space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2>Step 1: Roof Style &amp; Dimensions</h2>
-          <p>Choose your roof layout, enter overall shed dimensions, and set post counts.</p>
+          <h2 class="text-xl font-bold text-slate-900">Step 1: Roof Style &amp; Dimensions</h2>
+          <p class="text-sm text-slate-500">Choose your roof type, enter roof truss dimensions, and set the number of posts.</p>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Roof Style</h3>
-          <div class="chala-grid" role="radiogroup" aria-label="Roof Style">
-            <button type="button" class="choice-card" data-chala="1">
-              <strong>1-Chala</strong>
-              <span>Single Slope Shed</span>
-            </button>
-            <button type="button" class="choice-card" data-chala="2">
-              <strong>2-Chala</strong>
-              <span>Gable / Dual Slope</span>
-            </button>
-            <button type="button" class="choice-card" data-chala="3">
-              <strong>3-Chala</strong>
-              <span>Half-Hipped Roof</span>
-            </button>
-            <button type="button" class="choice-card" data-chala="4">
-              <strong>4-Chala</strong>
-              <span>Full Hipped Roof</span>
-            </button>
-          </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Inputs -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Roof Style Selector -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Roof Style</h3>
+              <span id="badgeChala" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">4-Chala Selected</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <button type="button" data-chala="1" class="chala-card p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-2">
+                <svg viewBox="0 0 60 36" class="w-12 h-7"><polygon points="6,30 54,30 6,10" fill="#eef2ff" stroke="currentColor" stroke-width="2.5"/></svg>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">1-Chala</div>
+                  <div class="text-[11px] text-slate-500">Single Slope</div>
+                </div>
+              </button>
+              <button type="button" data-chala="2" class="chala-card p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-2">
+                <svg viewBox="0 0 60 36" class="w-12 h-7"><polygon points="6,30 54,30 30,8" fill="#eef2ff" stroke="currentColor" stroke-width="2.5"/></svg>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">2-Chala</div>
+                  <div class="text-[11px] text-slate-500">Gable Roof</div>
+                </div>
+              </button>
+              <button type="button" data-chala="3" class="chala-card p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-2">
+                <svg viewBox="0 0 60 36" class="w-12 h-7"><rect x="8" y="6" width="44" height="24" rx="1" fill="#eef2ff" stroke="currentColor" stroke-width="2"/><line x1="20" y1="18" x2="52" y2="18" stroke="currentColor" stroke-width="2"/><line x1="8" y1="6" x2="20" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="30" x2="20" y2="18" stroke="currentColor" stroke-width="1.8"/></svg>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">3-Chala</div>
+                  <div class="text-[11px] text-slate-500">Half-Hipped</div>
+                </div>
+              </button>
+              <button type="button" data-chala="4" class="chala-card p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-2">
+                <svg viewBox="0 0 60 36" class="w-12 h-7"><rect x="8" y="6" width="44" height="24" rx="1" fill="#eef2ff" stroke="currentColor" stroke-width="2"/><line x1="20" y1="18" x2="40" y2="18" stroke="currentColor" stroke-width="2"/><line x1="8" y1="6" x2="20" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="8" y1="30" x2="20" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="52" y1="6" x2="40" y2="18" stroke="currentColor" stroke-width="1.8"/><line x1="52" y1="30" x2="40" y2="18" stroke="currentColor" stroke-width="1.8"/></svg>
+                <div>
+                  <div class="text-xs font-bold text-slate-800">4-Chala</div>
+                  <div class="text-[11px] text-slate-500">Full Hipped</div>
+                </div>
+              </button>
+            </div>
 
-          <h3 class="mt-20">Roof Truss Dimensions</h3>
-          <div class="form-grid">
-            <div class="field">
-              <label for="length">Length (ft)</label>
-              <input type="number" id="length" min="10" step="1" />
-            </div>
-            <div class="field">
-              <label for="breadth">Breadth (ft)</label>
-              <input type="number" id="breadth" min="10" step="1" />
-            </div>
-            <div class="field">
-              <label for="extLength">Extra Extension — Length (ft)</label>
-              <input type="number" id="extLength" min="0" step="0.5" />
-            </div>
-            <div class="field">
-              <label for="extBreadth">Extra Extension — Breadth (ft)</label>
-              <input type="number" id="extBreadth" min="0" step="0.5" />
-            </div>
-            <div class="field">
-              <label for="postLengthSide">No. of Post (Length Side)</label>
-              <input type="number" id="postLengthSide" min="2" step="1" />
-            </div>
-            <div class="field">
-              <label for="postBreadthSide">No. of Post (Breadth Side)</label>
-              <input type="number" id="postBreadthSide" min="2" step="1" />
-            </div>
-            <div class="field">
-              <label for="middlePillars">Middle Pillars (if required)</label>
-              <input type="number" id="middlePillars" min="0" step="1" />
-            </div>
-            <div class="field">
-              <label for="rafterAngle">Rafter Slope Angle (°)</label>
-              <input type="number" id="rafterAngle" min="5" max="45" step="1" />
+            <!-- Slope Direction -->
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-semibold text-slate-700">Main Slope Direction</div>
+                <div class="text-[11px] text-slate-500">Choose which side the main roof slope runs along</div>
+              </div>
+              <div class="inline-grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="btnSlopeL" class="py-1.5 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Length Side</button>
+                <button type="button" id="btnSlopeB" class="py-1.5 px-3.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">Breadth Side</button>
+              </div>
             </div>
           </div>
 
-          <div class="field mt-16">
-            <label>Slope Direction</label>
-            <div class="segmented">
-              <button type="button" class="seg-btn" data-slope="length">Along Length</button>
-              <button type="button" class="seg-btn" data-slope="breadth">Along Breadth</button>
+          <!-- Dimensions & Posts -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Roof Truss Dimensions</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Length (ft)</label>
+                  <input type="number" id="inL" step="1" min="10" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Breadth (ft)</label>
+                  <input type="number" id="inB" step="1" min="10" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Length Extension (ft)</label>
+                  <input type="number" id="inExtL" step="0.5" min="0" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Breadth Extension (ft)</label>
+                  <input type="number" id="inExtB" step="0.5" min="0" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Posts &amp; Pillars</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Post (Length Side)</label>
+                  <input type="number" id="inPostL" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Post (Breadth Side)</label>
+                  <input type="number" id="inPostB" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Post Height (ft)</label>
+                  <input type="number" id="inPostH" step="0.5" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">Middle Pillars</label>
+                  <input type="number" id="inMidPillar" step="1" min="0" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="card-head-row">
-            <h3>Live Blueprint Preview</h3>
-            <span class="badge" id="blueprintBadge">4-Chala · 15°</span>
+        <!-- Right Live Diagram -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+              <iconify-icon icon="lucide:compass" class="text-indigo-600 text-sm"></iconify-icon>
+              Live Roof Plan &amp; Elevation
+            </h3>
+            <span id="svgBadge" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">15° Pitch</span>
           </div>
-          <div class="svg-wrap" id="svgPreview"></div>
-          <div class="mini-stats">
-            <div>
-              <span>Actual Area</span>
-              <strong id="statActualArea">0 SFT</strong>
+          <div id="roofSvgContainer" class="w-full bg-slate-50 rounded-xl border border-slate-200/80 p-3 flex items-center justify-center"></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1 text-xs">
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-slate-400 font-medium text-[11px]">Actual Floor Area</div>
+              <div id="dimActualArea" class="text-sm font-bold text-slate-800 tabular-nums mt-0.5">10,400 SFT</div>
             </div>
-            <div>
-              <span>Extended Area</span>
-              <strong id="statExtArea">0 SFT</strong>
-            </div>
-            <div>
-              <span>Total Posts</span>
-              <strong id="statTotalPosts">0</strong>
-            </div>
-            <div>
-              <span>Truss Peak Rise</span>
-              <strong id="statRise">0 ft</strong>
+            <div class="bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div class="text-slate-400 font-medium text-[11px]">Extended Roof Area</div>
+              <div id="dimExtArea" class="text-sm font-bold text-indigo-700 tabular-nums mt-0.5">10,824 SFT</div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="step-footer no-print">
-        <div></div>
-        <button class="btn btn-primary next-step" data-goto="2" type="button">Next: Structure &amp; Materials →</button>
+      <!-- Step Footer -->
+      <div class="flex justify-end pt-2 no-print">
+        <button type="button" data-goto="2" class="goto-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer">
+          <span>Next: Structure &amp; Materials</span>
+          <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
+        </button>
       </div>
     </section>
 
-    <!-- STEP 2: STRUCTURE & MATERIALS -->
-    <section class="step-page" id="step-2">
-      <div class="page-head">
-        <div>
-          <h2>Step 2: Structure &amp; Material Options</h2>
-          <p>Select pipe types, sheet profiles, section sizes, and truss framing counts.</p>
+    <!-- =================================================================== -->
+    <!-- PAGE 2: STRUCTURE & MATERIALS                                       -->
+    <!-- =================================================================== -->
+    <section id="page-2" class="page-view hidden space-y-6">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900">Step 2: Structure &amp; Materials</h2>
+        <p class="text-sm text-slate-500">Configure pipe materials, structural sizes, roofing sheet profile, drainage, and hip geometry.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pipe Material & Options -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Pipe Material &amp; Shape</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pipe Material</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="btnMatMS" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">MS Pipe</button>
+                <button type="button" id="btnMatGI" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">GI Pipe</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pipe Shape</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="btnShapeSq" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">Square</button>
+                <button type="button" id="btnShapeRd" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">Round</button>
+              </div>
+            </div>
+          </div>
+
+          <p class="text-xs text-indigo-700 bg-indigo-50/80 border border-indigo-100 rounded-xl px-3 py-2">
+            Selecting <strong>GI Pipe</strong> automatically removes anti-rust painting materials and painting labour from the estimate.
+          </p>
+
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-slate-700">Branded MS Pipe</div>
+                <div class="text-[11px] text-slate-500">Applies branded pipe pricing when MS Pipe is selected</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkBranded" class="calc-check sr-only peer" />
+                <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-slate-700">Include Steel Posts &amp; Base Plates</div>
+                <div class="text-[11px] text-slate-500">Turn off if mounting directly onto existing RCC columns</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkMsPost" class="calc-check sr-only peer" />
+                <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Pipe Sizes & Thicknesses -->
+          <div class="pt-4 border-t border-slate-100">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Pipe Sizes &amp; Wall Thickness</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Post Pipe Size (mm)</label>
+                <input type="number" id="inPostSz" step="1" min="20" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Post Pipe Thickness (mm)</label>
+                <input type="number" id="inPostThk" step="0.1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Rafter &amp; Tie Rod Size (mm)</label>
+                <input type="number" id="inRafterSz" step="1" min="15" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Rafter &amp; Tie Rod Thickness (mm)</label>
+                <input type="number" id="inRafterThk" step="0.1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical &amp; Diagonal Size (mm)</label>
+                <input type="number" id="inWebSz" step="1" min="15" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical &amp; Diagonal Thickness (mm)</label>
+                <input type="number" id="inWebThk" step="0.1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Truss Framing & Girder -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Truss Framing &amp; Side Girder</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Rafter Angle (°)</label>
+              <input type="number" id="inAngle" step="0.5" min="5" max="45" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Vertical Webs</label>
+              <input type="number" id="inWebNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Truss Railings</label>
+              <input type="number" id="inRailingNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Purlins Count</label>
+              <input type="number" id="inPurlinNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Lower Purlins Count</label>
+              <input type="number" id="inLowerPurlin" step="1" min="0" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <div class="text-xs font-semibold text-slate-700">Include Side Railing Girder</div>
+                <div class="text-[11px] text-slate-500">Perimeter lattice girder connecting the posts</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkGirder" class="calc-check sr-only peer" />
+                <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Girder Vertical Height (in)</label>
+                <input type="number" id="inGirderH" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Girder Vertical Gap (ft)</label>
+                <input type="number" id="inGirderGap" step="0.5" min="0.5" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 3/4-Chala Hip Settings -->
+          <div id="hipSection" class="pt-4 border-t border-slate-100 transition-opacity">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">3/4-Chala Hip Settings</h3>
+              <span id="hipStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">Active</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Hip Length % per Side</label>
+                <input type="number" id="inHipPct" step="1" min="5" max="45" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Hip Purlins (Auto)</label>
+                <div id="autoHipPurlin" class="w-full px-3 py-2 text-sm font-bold tabular-nums bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl">5</div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Side Truss Vertical Webs</label>
+                <input type="number" id="inSideWeb" step="1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Middle Truss Vertical Webs</label>
+                <input type="number" id="inMidWeb" step="1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roofing Sheet & Accessories (Full Width) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Roofing Sheet Specification</h3>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sheet Profile</label>
+              <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" data-profile="dr" class="profile-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Double Ribbed</button>
+                <button type="button" data-profile="tile" class="profile-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Tile Profile</button>
+                <button type="button" data-profile="corr" class="profile-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer">Corrugated</button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Sheet Brand Tier</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                <button type="button" id="btnBrandStd" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">Standard Brand</button>
+                <button type="button" id="btnBrandTop" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">Top Brand</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Sheet Length (ft)</label>
+                <input type="number" id="inSheetLen" step="1" min="6" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Sheet Thickness (mm)</label>
+                <input type="number" id="inSheetThk" step="0.05" min="0.25" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Drainage, Fascia &amp; Trim</h3>
+            <div class="flex items-center justify-between bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <div>
+                <div class="text-xs font-semibold text-slate-700">Include PVC Fascia Border</div>
+                <div class="text-[11px] text-slate-500">Decorative perimeter border trim</div>
+              </div>
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="chkFascia" class="calc-check sr-only peer" />
+                <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
+              </label>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Gutter Width (inch)</label>
+                <input type="number" id="inGutterW" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Ridge Cap Width (inch)</label>
+                <input type="number" id="inRidgeW" step="1" min="6" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">PVC Fascia Width (inch)</label>
+                <input type="number" id="inFasciaW" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">PVC Fascia Thickness (mm)</label>
+                <input type="number" id="inFasciaThk" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <h3>Material &amp; Finish Preferences</h3>
-          <div class="toggle-list">
-            <label class="toggle-row">
-              <div>
-                <strong>Use GI Pipe (Galvanized Iron)</strong>
-                <small>Uses GI pipe rate and skips anti-rust primer &amp; painting</small>
-              </div>
-              <input type="checkbox" id="useGiPipe" />
-            </label>
-            <label class="toggle-row">
-              <div>
-                <strong>Branded MS Pipe</strong>
-                <small>Applies branded MS pipe rate when using Mild Steel</small>
-              </div>
-              <input type="checkbox" id="msPipeBranded" />
-            </label>
-            <label class="toggle-row">
-              <div>
-                <strong>Use Round Pipes</strong>
-                <small>Switches steel calculations from square tubes to round pipes</small>
-              </div>
-              <input type="checkbox" id="useRoundPipe" />
-            </label>
-            <label class="toggle-row">
-              <div>
-                <strong>Include MS/GI Support Posts</strong>
-                <small>Includes vertical posts, 10mm base plates, and anchor bolts</small>
-              </div>
-              <input type="checkbox" id="msPostEnabled" />
-            </label>
-            <label class="toggle-row">
-              <div>
-                <strong>Include Side Railing Girder</strong>
-                <small>Adds perimeter lattice girder framing around all 4 sides</small>
-              </div>
-              <input type="checkbox" id="sideGirderEnabled" />
-            </label>
-            <label class="toggle-row">
-              <div>
-                <strong>Include PVC Fascia Border</strong>
-                <small>Adds decorative perimeter fascia trim</small>
-              </div>
-              <input type="checkbox" id="fasciaEnabled" />
-            </label>
-          </div>
-
-          <div class="form-grid mt-20">
-            <div class="field">
-              <label for="sheetProfile">Roof Sheet Profile</label>
-              <select id="sheetProfile">
-                <option value="double_ribbed">Double-Ribbed Profile</option>
-                <option value="tile">Tile Profile (+15%)</option>
-                <option value="corrugated">Corrugated Sheet (-20%)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="sheetBrand">Roof Sheet Brand Tier</label>
-              <select id="sheetBrand">
-                <option value="low">Standard / Economy Brand</option>
-                <option value="top">Premium / Top Brand</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h3>Pipe &amp; Framing Specifications</h3>
-          <div class="form-grid">
-            <div class="field">
-              <label for="postHeight">Post Height (ft)</label>
-              <input type="number" id="postHeight" min="1" step="0.5" />
-            </div>
-            <div class="field">
-              <label for="postSize">Post Pipe Size (mm)</label>
-              <input type="number" id="postSize" min="25" step="1" />
-            </div>
-            <div class="field">
-              <label for="postThickness">Post Pipe Thickness (mm)</label>
-              <input type="number" id="postThickness" min="1" step="0.1" />
-            </div>
-            <div class="field">
-              <label for="trussPipeSize">Rafter &amp; Tie Pipe Size (mm)</label>
-              <input type="number" id="trussPipeSize" min="20" step="1" />
-            </div>
-            <div class="field">
-              <label for="trussPipeThickness">Rafter Pipe Thickness (mm)</label>
-              <input type="number" id="trussPipeThickness" min="1" step="0.1" />
-            </div>
-            <div class="field">
-              <label for="webPipeSize">Web &amp; Diagonal Pipe Size (mm)</label>
-              <input type="number" id="webPipeSize" min="15" step="1" />
-            </div>
-            <div class="field">
-              <label for="webPipeThickness">Web Pipe Thickness (mm)</label>
-              <input type="number" id="webPipeThickness" min="1" step="0.1" />
-            </div>
-            <div class="field">
-              <label for="trussRailingCount">Total Truss Railings</label>
-              <input type="number" id="trussRailingCount" min="2" step="1" />
-            </div>
-            <div class="field">
-              <label for="verticalWebCount">Vertical Web Members / Truss</label>
-              <input type="number" id="verticalWebCount" min="2" step="2" />
-            </div>
-            <div class="field">
-              <label for="purlinCount">Upper Purlins (No.)</label>
-              <input type="number" id="purlinCount" min="2" step="1" />
-            </div>
-            <div class="field">
-              <label for="lowerPurlinCount">Lower Purlins (No.)</label>
-              <input type="number" id="lowerPurlinCount" min="0" step="1" />
-            </div>
-            <div class="field">
-              <label for="sheetLength">Roof Sheet Length (ft)</label>
-              <input type="number" id="sheetLength" min="6" step="1" />
-            </div>
-            <div class="field">
-              <label for="sheetThickness">Roof Sheet Thickness (mm)</label>
-              <input type="number" id="sheetThickness" min="0.3" step="0.05" />
-            </div>
-            <div class="field">
-              <label for="gutterWidth">Gutter Width (inch)</label>
-              <input type="number" id="gutterWidth" min="4" step="1" />
-            </div>
-            <div class="field">
-              <label for="ridgeCapWidth">Ridge Cap Width (inch)</label>
-              <input type="number" id="ridgeCapWidth" min="8" step="1" />
-            </div>
-            <div class="field">
-              <label for="girderHeight">Side Girder Height (inch)</label>
-              <input type="number" id="girderHeight" min="4" step="1" />
-            </div>
-            <div class="field">
-              <label for="girderGap">Side Girder Web Gap (ft)</label>
-              <input type="number" id="girderGap" min="1" step="0.5" />
-            </div>
-            <div class="field">
-              <label for="fasciaWidth">Fascia Width (inch)</label>
-              <input type="number" id="fasciaWidth" min="4" step="1" />
-            </div>
-            <div class="field">
-              <label for="fasciaThickness">Fascia Thickness (mm)</label>
-              <input type="number" id="fasciaThickness" min="4" step="1" />
-            </div>
-          </div>
-
-          <div id="hipSection" class="hip-box mt-20">
-            <h4>3 &amp; 4-Chala Hip Geometry</h4>
-            <div class="form-grid">
-              <div class="field">
-                <label for="hipPercent">Hip Slope % (Each Side)</label>
-                <input type="number" id="hipPercent" min="5" max="45" step="1" />
-              </div>
-              <div class="field">
-                <label for="hipSideWebCount">Side Hip Web Members</label>
-                <input type="number" id="hipSideWebCount" min="1" step="1" />
-              </div>
-              <div class="field">
-                <label for="hipMiddleWebCount">Middle Hip Web Members</label>
-                <input type="number" id="hipMiddleWebCount" min="1" step="1" />
-              </div>
-              <div class="field">
-                <label>Hip Purlins (Auto)</label>
-                <input type="text" id="hipPurlinAuto" readonly class="readonly-input" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="step-footer no-print">
-        <button class="btn btn-ghost prev-step" data-goto="1" type="button">← Back: Roof &amp; Dimensions</button>
-        <button class="btn btn-primary next-step" data-goto="3" type="button">Next: Market Rates →</button>
+      <!-- Step Footer -->
+      <div class="flex items-center justify-between pt-2 no-print">
+        <button type="button" data-goto="1" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
+          <span>Previous: Roof &amp; Dimensions</span>
+        </button>
+        <button type="button" data-goto="3" class="goto-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer">
+          <span>Next: Market Rates</span>
+          <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
+        </button>
       </div>
     </section>
 
-    <!-- STEP 3: MARKET RATES -->
-    <section class="step-page" id="step-3">
-      <div class="page-head">
+    <!-- =================================================================== -->
+    <!-- PAGE 3: MARKET RATES                                                -->
+    <!-- =================================================================== -->
+    <section id="page-3" class="page-view hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2>Step 3: Current Market Rates</h2>
-          <p>Adjust local supplier rates and labour indices to match current prices in your city.</p>
+          <h2 class="text-xl font-bold text-slate-900">Step 3: Market Rates</h2>
+          <p class="text-sm text-slate-500">Adjust local supplier rates (₹) or enter percentage increases/decreases (%) for materials &amp; services.</p>
         </div>
+        <button id="btnResetRates" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-xs transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:rotate-ccw" class="text-sm"></iconify-icon>
+          <span>Reset Default Rates</span>
+        </button>
       </div>
 
-      <div class="card">
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Item / Cost Category</th>
-                <th style="width: 220px;">Current Rate / Index (₹)</th>
-              </tr>
-            </thead>
-            <tbody id="ratesTableBody"></tbody>
-          </table>
-        </div>
+      <!-- December 2026 Baseline Note -->
+      <div class="max-w-3xl bg-indigo-50/80 border border-indigo-200 border-l-4 border-l-indigo-600 text-indigo-950 px-4 py-3 rounded-xl text-xs sm:text-sm leading-relaxed">
+        <strong>Note:</strong> The percentage increase or decrease (e.g., <code class="bg-indigo-100 px-1.5 py-0.5 rounded font-bold text-indigo-800">10%</code> for a 10% increase, <code class="bg-indigo-100 px-1.5 py-0.5 rounded font-bold text-indigo-800">-10%</code> for a 10% decrease, <code class="bg-indigo-100 px-1.5 py-0.5 rounded font-bold text-indigo-800">0%</code> for no change) is calculated from the current baseline rates of <strong>December 2026</strong>.
       </div>
 
-      <div class="step-footer no-print">
-        <button class="btn btn-ghost prev-step" data-goto="2" type="button">← Back: Structure &amp; Materials</button>
-        <button class="btn btn-primary next-step" data-goto="4" type="button">Next: Cost Estimate &amp; BOQ →</button>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden max-w-3xl">
+        <table class="w-full text-sm text-left">
+          <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 text-xs uppercase tracking-wider">
+            <tr>
+              <th class="py-3.5 px-5 font-semibold">Item / Cost Category</th>
+              <th class="py-3.5 px-5 font-semibold text-right w-52">Current Rate (₹) / % Change</th>
+            </tr>
+          </thead>
+          <tbody id="rateTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- Step Footer -->
+      <div class="flex items-center justify-between pt-2 no-print">
+        <button type="button" data-goto="2" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
+          <span>Previous: Structure &amp; Materials</span>
+        </button>
+        <button type="button" data-goto="4" class="goto-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer">
+          <span>Next: Cost Estimate &amp; BOQ</span>
+          <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
+        </button>
       </div>
     </section>
 
-    <!-- STEP 4: COST ESTIMATE & BOQ -->
-    <section class="step-page" id="step-4">
-      <div class="page-head">
+    <!-- =================================================================== -->
+    <!-- PAGE 4: COST ESTIMATE & BOQ                                         -->
+    <!-- =================================================================== -->
+    <section id="page-4" class="page-view hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2>Step 4: Cost Estimate &amp; Bill of Quantities</h2>
-          <p>Complete project cost breakdown across materials, labour, and power.</p>
+          <h2 class="text-xl font-bold text-slate-900">Step 4: Cost Estimate &amp; Bill of Quantities</h2>
+          <p class="text-sm text-slate-500">Complete project summary, cost breakdown, and itemized quotation.</p>
         </div>
-        <div class="no-print">
-          <button id="btnExportBoq" class="btn btn-outline" type="button">Export BOQ (CSV)</button>
-        </div>
-      </div>
-
-      <div class="kpi-grid">
-        <div class="kpi-card highlight">
-          <span>Total Fabrication Cost</span>
-          <strong id="kpiTotal">₹0</strong>
-          <small id="kpiMatLabSplit">Materials ₹0 · Labour ₹0</small>
-        </div>
-        <div class="kpi-card">
-          <span>Cost / SFT (Actual Area)</span>
-          <strong id="kpiPerSftActual">₹0</strong>
-          <small id="kpiActualArea">0 SFT</small>
-        </div>
-        <div class="kpi-card">
-          <span>Cost / SFT (Extended Area)</span>
-          <strong id="kpiPerSftExt">₹0</strong>
-          <small id="kpiExtArea">0 SFT</small>
-        </div>
-        <div class="kpi-card">
-          <span>Total Structural Steel</span>
-          <strong id="kpiSteel">0 kg</strong>
-          <small id="kpiSteelSub">0 MT · Roof Sheets 0 kg</small>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" class="btn-export-boq inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="btn-print-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:printer" class="text-sm"></iconify-icon>
+            <span>Print / PDF Quote</span>
+          </button>
         </div>
       </div>
 
-      <div class="grid-2 mt-20">
-        <div class="card">
-          <h3>Summary of Works</h3>
-          <div class="table-wrap">
-            <table class="data-table compact">
-              <thead>
-                <tr>
-                  <th>Work Head</th>
-                  <th class="num">Materials</th>
-                  <th class="num">Labour</th>
-                  <th class="num">Total</th>
-                  <th class="num">₹ / SFT</th>
-                </tr>
-              </thead>
-              <tbody id="worksTableBody"></tbody>
-            </table>
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 text-white rounded-2xl p-4 shadow-sm border border-slate-800">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Total Project Cost</div>
+          <div id="kpiTotalCost" class="text-2xl font-extrabold tabular-nums mt-1">₹0.00</div>
+          <div id="kpiMatLabSplit" class="text-xs text-slate-400 mt-1 tabular-nums">Mat: ₹0 • Lab: ₹0</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cost per SFT (Actual Area)</div>
+          <div id="kpiCostPerSftActual" class="text-2xl font-bold tabular-nums mt-1 text-indigo-600">₹0.00</div>
+          <div id="kpiActualAreaLabel" class="text-xs text-slate-400 mt-1">10,400 SFT Actual</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Cost per SFT (Extended Area)</div>
+          <div id="kpiCostPerSftExt" class="text-2xl font-bold tabular-nums mt-1 text-emerald-600">₹0.00</div>
+          <div id="kpiExtAreaLabel" class="text-xs text-slate-400 mt-1">10,824 SFT Extended</div>
+        </div>
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Steel &amp; Sheet Weight</div>
+          <div id="kpiSteelWeight" class="text-2xl font-bold tabular-nums mt-1 text-slate-800">0 kg</div>
+          <div id="kpiSteelSub" class="text-xs text-slate-400 mt-1 tabular-nums">0.00 MT • Sheets: 0 kg</div>
+        </div>
+      </div>
+
+      <!-- Summary of Works + Cost Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between print-break-inside">
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Summary of Works</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 text-left font-semibold">Work Head</th>
+                    <th class="py-2 text-right font-semibold">Materials</th>
+                    <th class="py-2 text-right font-semibold">Labour</th>
+                    <th class="py-2 text-right font-semibold">Total</th>
+                    <th class="py-2 text-right font-semibold">Cost / SFT</th>
+                  </tr>
+                </thead>
+                <tbody id="summaryWorksBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100">
+            <div class="flex justify-between text-[11px] font-semibold mb-1.5">
+              <span class="text-indigo-700" id="ratioMatLabel">Materials &amp; Power: 0%</span>
+              <span class="text-amber-600" id="ratioLabLabel">Labour: 0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-amber-100 rounded-full overflow-hidden flex">
+              <div id="ratioMatBar" class="bg-indigo-600 h-full transition-all duration-300" style="width: 75%"></div>
+              <div id="ratioLabBar" class="bg-amber-500 h-full transition-all duration-300" style="width: 25%"></div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Cost Breakdown by Category</h3>
-          <div id="categoryBars" class="bar-list"></div>
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs print-break-inside">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Cost Breakdown by Category</h3>
+          <div id="materialChartGrid" class="space-y-2.5"></div>
         </div>
       </div>
 
-      <div class="card mt-20">
-        <div class="card-head-row">
-          <h3>Bill of Quantities (29 Items)</h3>
-          <div class="table-controls no-print">
-            <input type="search" id="boqSearch" placeholder="Search items..." />
-            <select id="boqCategoryFilter">
+      <!-- Clean Bill of Quantities Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Bill of Quantities</h3>
+          <div class="flex items-center gap-2 no-print flex-wrap">
+            <select id="boqCategoryFilter" class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 font-medium">
               <option value="all">All Categories</option>
-              <option value="Pipes & Tubes">Pipes &amp; Tubes</option>
-              <option value="Plates & Flats">Plates &amp; Flats</option>
-              <option value="Roofing & Aux">Roofing &amp; Aux</option>
-              <option value="Drainage">Drainage</option>
-              <option value="Hardware">Hardware</option>
-              <option value="Painting">Painting</option>
-              <option value="Labour">Labour</option>
-              <option value="Power">Power</option>
+              <option value="pipes">Structural Pipes</option>
+              <option value="plates">Plates &amp; Flats</option>
+              <option value="sheets">Roof Sheets &amp; Trim</option>
+              <option value="sewage">Drainage &amp; Fascia</option>
+              <option value="hardware">Hardware &amp; Welding</option>
+              <option value="makingLab">Fabrication Labour</option>
+              <option value="paintMat">Paint Materials</option>
+              <option value="paintLab">Painting Labour</option>
+              <option value="power">Power Charges</option>
             </select>
+            <input type="text" id="boqSearch" placeholder="Search items..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-44" />
           </div>
         </div>
-
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
-                <th style="width: 46px;">#</th>
-                <th>Description</th>
-                <th>Category</th>
-                <th class="num">Quantity</th>
-                <th>Unit</th>
-                <th class="num">Rate (₹)</th>
-                <th class="num">Amount (₹)</th>
+                <th class="py-2.5 px-3 font-semibold w-10">#</th>
+                <th class="py-2.5 px-3 font-semibold">Item Description</th>
+                <th class="py-2.5 px-3 font-semibold">Category</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Quantity</th>
+                <th class="py-2.5 px-3 font-semibold text-center">Unit</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Rate (₹)</th>
+                <th class="py-2.5 px-3 font-semibold text-right">Amount (₹)</th>
               </tr>
             </thead>
-            <tbody id="boqTableBody"></tbody>
+            <tbody id="boqTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+            <tfoot class="bg-slate-900 text-white font-bold tabular-nums">
+              <tr>
+                <td colspan="6" class="py-3 px-3 text-right uppercase tracking-wider text-xs">Total Estimated Project Cost</td>
+                <td id="boqGrandTotal" class="py-3 px-3 text-right text-sm">₹0.00</td>
+              </tr>
+            </tfoot>
           </table>
         </div>
       </div>
 
-      <div class="step-footer no-print">
-        <button class="btn btn-ghost prev-step" data-goto="3" type="button">← Back: Market Rates</button>
-        <button class="btn btn-primary next-step" data-goto="5" type="button">Next: Materials Schedule →</button>
+      <!-- Step Footer -->
+      <div class="flex items-center justify-between pt-2 no-print">
+        <button type="button" data-goto="3" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
+          <span>Previous: Market Rates</span>
+        </button>
+        <button type="button" data-goto="5" class="goto-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer">
+          <span>Next: Materials Schedule</span>
+          <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
+        </button>
       </div>
     </section>
 
-    <!-- STEP 5: MATERIALS SCHEDULE -->
-    <section class="step-page" id="step-5">
-      <div class="page-head">
+    <!-- =================================================================== -->
+    <!-- PAGE 5: MATERIALS SCHEDULE                                          -->
+    <!-- =================================================================== -->
+    <section id="page-5" class="page-view hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2>Step 5: Truss Materials Procurement Schedule</h2>
-          <p>Dual-unit order list (length/pieces alongside weight in kg) for purchasing and fabrication.</p>
+          <h2 class="text-xl font-bold text-slate-900">Step 5: Truss Materials Procurement Schedule</h2>
+          <p class="text-sm text-slate-500">Dual-unit material quantities ready for purchasing and site delivery.</p>
         </div>
-        <div class="no-print">
-          <button id="btnExportMat" class="btn btn-outline" type="button">Export Schedule (CSV)</button>
+        <div class="flex items-center gap-2 no-print">
+          <button type="button" class="btn-export-sched inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="btn-print-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:printer" class="text-sm"></iconify-icon>
+            <span>Print / PDF Quote</span>
+          </button>
         </div>
       </div>
 
-      <div class="card">
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Procurement Materials List</h3>
+          <input type="text" id="schedSearch" placeholder="Search materials..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48 no-print" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-slate-50 text-slate-500 border-b border-slate-200">
               <tr>
-                <th style="width: 46px;">#</th>
-                <th>Material Description</th>
-                <th class="num">Order Qty (Primary)</th>
-                <th>Unit</th>
-                <th class="num">Weight / Alt Qty</th>
-                <th>Unit</th>
+                <th class="py-2.5 px-4 font-semibold w-10">#</th>
+                <th class="py-2.5 px-4 font-semibold">Material Description</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Qty</th>
+                <th class="py-2.5 px-4 font-semibold text-center">Unit</th>
+                <th class="py-2.5 px-4 font-semibold text-right">Alt. Qty</th>
+                <th class="py-2.5 px-4 font-semibold text-center">Unit</th>
               </tr>
             </thead>
-            <tbody id="matScheduleBody"></tbody>
+            <tbody id="scheduleTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
           </table>
         </div>
       </div>
 
-      <div class="step-footer no-print">
-        <button class="btn btn-ghost prev-step" data-goto="4" type="button">← Back: Cost Estimate &amp; BOQ</button>
-        <button class="btn btn-primary" id="btnPrintBottom" type="button">Print / Save PDF Quote</button>
+      <!-- Step Footer -->
+      <div class="flex items-center justify-between pt-2 no-print">
+        <button type="button" data-goto="4" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
+          <span>Previous: Cost Estimate &amp; BOQ</span>
+        </button>
+        <button type="button" data-goto="1" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-colors cursor-pointer">
+          <iconify-icon icon="lucide:home" class="text-base"></iconify-icon>
+          <span>Back to Step 1</span>
+        </button>
       </div>
     </section>
+
   </main>
 
-  <script src="calculator.js"></script>
-  <script src="app.js"></script>
+  <script>
+    // =========================================================================
+    // 1. BASELINE RATES & DEFAULT STATE
+    // =========================================================================
+    const BASELINE_RATES = {
+      msPipe: 72,
+      giPipe: 85,
+      msPlate: 80,
+      msFlat: 65,
+      roofSheet: 145,
+      pvcHw: 100,
+      paintMat: 100,
+      hardware: 100,
+      paintLabour: 100,
+      fabLabour: 100,
+      power: 100
+    };
+
+    const RATE_META = [
+      { key: 'msPipe', label: 'MS Pipes & Tubes (per kg)', mode: 'price' },
+      { key: 'giPipe', label: 'GI Pipes & Tubes (per kg)', mode: 'price' },
+      { key: 'msPlate', label: 'MS Plate 10mm (per kg)', mode: 'price' },
+      { key: 'msFlat', label: 'MS Flat (per kg)', mode: 'price' },
+      { key: 'roofSheet', label: 'Roof Sheet Rate', mode: 'price' },
+      { key: 'pvcHw', label: 'PVC Drainage & Fascia', mode: 'pct' },
+      { key: 'paintMat', label: 'Paint & Primer Materials', mode: 'pct' },
+      { key: 'hardware', label: 'Hardware, Bolts & Welding Rods', mode: 'pct' },
+      { key: 'paintLabour', label: 'Painting Labour', mode: 'pct' },
+      { key: 'fabLabour', label: 'Fabrication Labour', mode: 'pct' },
+      { key: 'power', label: 'Power Charges', mode: 'pct' }
+    ];
+
+    const PCT_RATE_KEYS = new Set(['pvcHw', 'paintMat', 'hardware', 'paintLabour', 'fabLabour', 'power']);
+
+    const DEFAULTS = {
+      // Roof style: 4-Chala
+      c3: 0, c4: 0, c5: 0, c6: 1,
+      // Dimensions & posts
+      L: 130, B: 80, extL: 2, extB: 2,
+      postL: 10, postB: 8, postH: 10, midPillar: 4,
+      // Slope direction: Breadth side
+      sL: 0, sB: 1,
+      // Structural specs
+      postSz: 75, postThk: 3,
+      rafterSz: 50, rafterThk: 2.5,
+      webSz: 33, webThk: 2.5,
+      sheetLen: 12, sheetThk: 0.45,
+      angle: 15, webNo: 8, railingNo: 5, purlinNo: 12, lowerPurlin: 4,
+      girderOn: 1, girderH: 12, girderGap: 2,
+      gutterW: 8, fasciaW: 8, fasciaThk: 10, ridgeW: 16,
+      hipPct: 28, sideWeb: 6, midWeb: 4,
+      // Toggles
+      giPipe: 1, profDR: 1, profTile: 0, profCorr: 0,
+      msBranded: 1, fasciaOn: 1, brandLow: 1, brandTop: 0,
+      msPost: 1, roundPipe: 0,
+      // Current Market Rates (₹ for steel/sheets; % change from Dec 2026 baseline for PVC through Power)
+      currRates: {
+        msPipe: 72,
+        giPipe: 85,
+        msPlate: 80,
+        msFlat: 65,
+        roofSheet: 145,
+        pvcHw: 0,
+        paintMat: 0,
+        hardware: 0,
+        paintLabour: 0,
+        fabLabour: 0,
+        power: 0
+      }
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULTS));
+    let currentPage = 1;
+    let lastCalc = null;
+
+    const fmtINR = (val) => {
+      if (!isFinite(val)) return '₹0.00';
+      return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    const fmtNum = (val, dec = 2) => {
+      if (!isFinite(val)) return '0';
+      return val.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    };
+
+    // =========================================================================
+    // 2. CALCULATION ENGINE
+    // =========================================================================
+    function calculateEstimator(s) {
+      const {
+        c3, c4, c5, c6, L, B, extL, extB, postL, postB, postH, midPillar,
+        sL, sB, postSz, postThk, rafterSz, rafterThk, webSz, webThk,
+        sheetLen, sheetThk, angle, webNo, railingNo, purlinNo, lowerPurlin,
+        girderOn, girderH, girderGap, gutterW, fasciaW, fasciaThk, ridgeW,
+        hipPct, sideWeb, midWeb, giPipe, profDR, profTile, profCorr,
+        msBranded, fasciaOn, brandLow, brandTop, msPost, roundPipe, currRates
+      } = s;
+
+      const rad = (angle * Math.PI) / 180;
+      const tanA = Math.tan(rad);
+      const cosA = Math.cos(rad);
+      const chalaSum = c3 + c4 + c5 + c6;
+      const hipPurlin = c3 * (purlinNo / 2) + c4 * (purlinNo / 2) + (c5 + c6) * ((purlinNo / 2) - 1);
+      const effHipPct = c5 * hipPct + c6 * hipPct;
+
+      const Y1 = ((L + extL) / cosA) * c3 + (((L + extL) / 2) / cosA) * 2 * (c4 + c5 + c6);
+      const Y2 = ((B + extB) / cosA) * c3 + (((B + extB) / 2) / cosA) * 2 * (c4 + c5 + c6);
+      const Y7 = L * (100 - (effHipPct * c5 * 1 + effHipPct * c6 * 2)) / 100;
+      const Y8 = B * (100 - (effHipPct * c5 * 1 + effHipPct * c6 * 2)) / 100;
+      const S32 = railingNo - c5 - c6 * 2;
+
+      const U5 =
+        ((B + extB) / (webNo + 1) * sL + (L + extL) / (webNo + 1) * sB) * c3 +
+        ((((B + extB) / 2) / ((webNo / 2) + 1) * sL) + (((L + extL) / 2) / ((webNo / 2) + 1) * sB)) * (c4 + c5 + c6) -
+        webSz / 304.8;
+
+      const tanTerm = Math.sqrt(Math.max(0, (1 / cosA) ** 2 - 1));
+      const U8 =
+        (tanTerm * (B * webNo - (B / (webNo + 1) * (webNo * (webNo + 1) / 2))) * sL +
+         tanTerm * (L * webNo - (L / (webNo + 1) * (webNo * (webNo + 1) / 2))) * sB) * c3 +
+        (tanTerm * ((B / 2) * webNo - ((B / 2) / ((webNo / 2) + 1) * (webNo * ((webNo / 2) + 1) / 2))) * sL +
+         tanTerm * ((L / 2) * webNo - ((L / 2) / ((webNo / 2) + 1) * (webNo * ((webNo / 2) + 1) / 2))) * sB) * (c4 + c5 + c6);
+
+      let u9_c3 = 0;
+      const tanC3 = Math.tan(((angle * c3 + angle * c4) * Math.PI) / 180);
+      for (let i = 1; i <= Math.max(1, Math.floor(webNo)); i++) {
+        u9_c3 += Math.sqrt(U5 * U5 + (i * U5 * tanC3) ** 2);
+      }
+      let u9_c456 = 0;
+      const tanC456 = Math.tan(((angle * c3 + angle * (c4 + c5 + c6)) * Math.PI) / 180);
+      for (let i = 1; i <= Math.max(1, Math.floor(webNo / 2)); i++) {
+        u9_c456 += Math.sqrt(U5 * U5 + (i * U5 * tanC456) ** 2);
+      }
+      const U9 = u9_c3 * c3 + u9_c456 * 2 * (c4 + c5 + c6);
+
+      // Side girder
+      const AH33 = (L * 2 + B * 2) * 2;
+      const AH34 = (AH33 / (girderGap + webSz / 304.8) / 2) * (girderH / 12);
+      const AH35 = Math.sqrt(girderGap * girderGap + (girderH / 12) ** 2);
+      const AH36 = (AH33 / (girderGap + webSz / 304.8) / 2) * AH35;
+      const AH37 = AH34 + AH36;
+
+      // Hip geometry
+      const H80 = (L + extL) * (effHipPct / 100) * sL + (B + extB) * (effHipPct / 100) * sB;
+      const E80 =
+        Math.sqrt(((B + extB) / 2) ** 2 + H80 * H80) * sL +
+        Math.sqrt(((L + extL) / 2) ** 2 + H80 * H80) * sB;
+      const K80 = E80 * tanA;
+      const G80 = Math.sqrt(E80 * E80 + K80 * K80);
+      const J80 = Math.sqrt(H80 * H80 + K80 * K80);
+      const L80 = hipPurlin > 0 ? G80 / hipPurlin : 0;
+      const M80 =
+        Math.sqrt(((B + extB) / 2) ** 2 + K80 * K80) * sL +
+        Math.sqrt(((L + extL) / 2) ** 2 + K80 * K80) * sB;
+      const G81 = G80 / (sideWeb + 1);
+      const J81 = hipPurlin > 0 ? J80 / hipPurlin : 0;
+      const M81 = hipPurlin > 0 ? M80 / hipPurlin : 0;
+      const H83 = E80 / (sideWeb + 1);
+      const H84 = H80 / (midWeb + 1);
+      const K84 = J80 / (midWeb + 1);
+      const hipMult = c5 * 1 + c6 * 2;
+
+      const H91 = Math.sqrt(E80 * E80 + K80 * K80) * 2 * hipMult;
+      const H92 =
+        (Math.sqrt((B / 2) ** 2 + H80 * H80) * sL * 2 +
+         Math.sqrt((L / 2) ** 2 + H80 * H80) * sB * 2) * hipMult;
+      const H93 =
+        ((Math.sqrt(Math.max(0, G81 * G81 - H83 * H83)) * ((sideWeb + 2) * (sideWeb + 1) / 2) -
+          Math.sqrt(Math.max(0, (G81 * (sideWeb + 1)) ** 2 - (H83 * (sideWeb + 1)) ** 2))) * 2) * hipMult;
+
+      let h94Sum = 0;
+      for (let i = 1; i <= Math.max(1, Math.floor(sideWeb)); i++) {
+        h94Sum += Math.sqrt(i * i * Math.max(0, G81 * G81 - H83 * H83) + H83 * H83);
+      }
+      const H94 = h94Sum * 2 * hipMult;
+
+      let h96Sum = 0;
+      for (let i = 1; i <= Math.max(1, Math.floor(midWeb)); i++) {
+        h96Sum += Math.sqrt(i * i * Math.max(0, K84 * K84 - H84 * H84) + H84 * H84);
+      }
+      const H96 = h96Sum * hipMult;
+
+      const H97 = Math.sqrt(H80 * H80 + K80 * K80) * hipMult;
+      const H98 = (L * (effHipPct / 100) * sL + B * (effHipPct / 100) * sB) * hipMult;
+      const H99 =
+        (Math.sqrt(Math.max(0, K84 * K84 - H84 * H84)) * ((midWeb + 2) * (midWeb + 1) / 2) -
+         Math.sqrt(Math.max(0, (K84 * (midWeb + 1)) ** 2 - (H84 * (midWeb + 1)) ** 2))) * hipMult;
+      const H101 = (hipPurlin * (hipPurlin + 1) / 2 * Math.sqrt(Math.max(0, L80 * L80 - J81 * J81)) * 2) * hipMult;
+      const H102 = (hipPurlin * (hipPurlin + 1) / 2 * Math.sqrt(Math.max(0, L80 * L80 - M81 * M81)) * 2) * hipMult;
+
+      const K77 = (J80 * (L + extL) * sB + J80 * (B + extB) * sL) / 2;
+      const K78 = M80 * H80;
+
+      // Steel Weight Factors
+      const perim = 4 * (1 - roundPipe) + (22 / 7) * roundPipe;
+      const wtF = (304.8 * 0.00785) / 1000;
+      const P27 = postSz * perim * postThk * wtF;
+      const P28 = rafterSz * perim * rafterThk * wtF;
+      const P29 = webSz * perim * webThk * wtF;
+
+      const perimCols = (postL - 1) * 2 + (postB - 1) * 2;
+      const postFt = (perimCols * postH + postH * midPillar) * chalaSum * msPost;
+      const E48 = postFt * P27;
+
+      const mainPipeFt =
+        ((((Y7 + extL + Y1 + (Y7 + extL) * tanA) * S32) * sB) +
+         (((Y8 + extB + Y2 + (Y8 + extB) * tanA) * S32) * sL) +
+         (((Y7 + extL) * purlinNo) * sL) +
+         (((Y8 + extB) * purlinNo) * sB) +
+         (((Y7 + extL) * lowerPurlin) * sL) +
+         (((Y8 + extB) * lowerPurlin) * sB)) * c3 +
+        (((Y8 + extB + Y2 + ((Y8 + extB) / 2) * tanA) * S32) * sL +
+         ((Y7 + extL + Y1 + ((Y7 + extL) / 2) * tanA) * S32) * sB +
+         ((Y7 + extL) * purlinNo) * sL +
+         ((Y8 + extB) * purlinNo) * sB +
+         ((Y7 + extL) * lowerPurlin) * sL +
+         ((Y8 + extB) * lowerPurlin) * sB) * (c4 + c5 + c6) +
+        (H91 + H92 + H97 + H98 + H101 + H102) * (c5 + c6) +
+        AH33 * girderOn * chalaSum;
+
+      const webPipeFt =
+        ((((U8 + U9) * S32) * sB) + (((U8 + U9) * S32) * sL)) * c3 +
+        (((U8 + U9) * S32) * sL + ((U8 + U9) * S32) * sB) * (c4 + c5 + c6) +
+        (H93 + H94 + H96 + H99) * (c5 + c6) +
+        AH37 * girderOn * chalaSum;
+
+      const E49 = mainPipeFt * P28 + webPipeFt * P29;
+
+      // Internal Rate Escalation Multipliers
+      const esc = (k) => PCT_RATE_KEYS.has(k)
+        ? (currRates[k] / 100)
+        : ((currRates[k] - BASELINE_RATES[k]) / BASELINE_RATES[k]);
+      const escPipe = esc('msPipe') * (1 - giPipe) + esc('giPipe') * giPipe;
+      const pipeRate = 72 * (1 - giPipe) * (1 - msBranded) + 88 * giPipe + 80 * msBranded * (1 - giPipe);
+
+      // Flats & Plates
+      const E50 = 0;
+      const purlinFlatFt = ((S32 * purlinNo * 4 + S32 * lowerPurlin * 4) * 0.5) * chalaSum;
+      const E51 = purlinFlatFt * 50 * 6 * wtF;
+
+      const gutterRft =
+        ((Y7 + 2) * sL + (Y8 + 2) * sB) * c3 +
+        ((Y7 + 2) * sL + (Y8 + 2) * sB) * c4 * 2 +
+        (L + extL) * sL * 2 * c5 + (B + extB) * sL * 1 * c5 +
+        (L + extL) * sB * 1 * c5 + (B + extB) * sB * 2 * c5 +
+        (L + extL) * sL * 2 * c6 + (B + extB) * sL * 2 * c6 +
+        (L + extL) * sB * 2 * c6 + (B + extB) * sB * 2 * c6;
+
+      const E52 = gutterRft * gutterW * (4 / 12) * 25 * 6 * wtF / 3;
+      const gutterBracketFt = ((((Y7 + 2) * sB + (Y8 + 2) * sL) * gutterW * (4 / 12) * 25) / 2 * chalaSum) / 25.4;
+
+      const E53 =
+        ((228.6 + postSz) ** 2 * 10 * 0.00785 / 1000 * 3 * perimCols +
+         (228.6 + postSz) ** 2 * 10 * 0.00785 / 1000 * 3 * midPillar +
+         (perimCols + midPillar) * 6 * 4 * 25.4 * 25.4 * 10 * 0.00785 / 1000 * 4) * chalaSum * msPost;
+
+      const plateSft =
+        ((228.6 + postSz) ** 2 * 3 * perimCols +
+         (228.6 + postSz) ** 2 * 3 * midPillar +
+         (perimCols + midPillar) * 6 * 4 * 25.4 * 25.4 * 4) * chalaSum * msPost / (304.8 * 304.8);
+
+      // Roofing & Drainage
+      const effSheetLen = sheetLen - (6 + (20 - angle) / 5) / 12;
+      const E54 =
+        ((Y7 * Y2 / 3.25) * sB / effSheetLen + (Y8 * Y1 / 3.25) * sL / effSheetLen) * chalaSum +
+        (K77 / 3.25 / effSheetLen + K78 / 3.25 / effSheetLen) * hipMult * 1.1;
+      const sheetRate = (360 * brandLow + 385 * brandTop) * sheetThk * sheetLen * (profDR + profTile * 1.15 + profCorr * 0.8);
+      const sheetKg = E54 * (2.9172 * sheetLen * sheetThk);
+
+      const E55 = gutterRft;
+      const gutterKg = (gutterW * 3 / 12) * gutterRft * 0.328185;
+      const E56 = c3 * 2 * postH + (c4 + c5 + c6) * 4 * postH;
+      const E57 = c3 * 4 + (c4 + c5 + c6) * 8;
+      const E58 = c3 * 4 + (c4 + c5 + c6) * 8;
+      const E59 = (Y7 + 2 + Y8 + 2) * fasciaOn * chalaSum * 2;
+      const E60 = ((Y7 + 2) * sB + (Y8 + 2) * sL) * (c4 + c5 + c6) + G80 * 2 * (c5 + c6);
+      const ridgeKg = E60 * (ridgeW / 12) * 0.328185;
+
+      // Hardware
+      const E61 =
+        ((Y7 * sL * (purlinNo + lowerPurlin) + Y8 * sB * (purlinNo + lowerPurlin)) / 1.75) * (c3 + c4) +
+        ((Y7 * sL * 2 + Y8 * sB * 2) / 1.75) * (c4 + c5 + c6);
+      const E62 = E61;
+      const E63 = ((E48 + E49 + E51 + E53) / 2 / 90) * chalaSum;
+      const E64 = (perimCols + midPillar) * 8 * chalaSum * msPost;
+      const E65 = (S32 * purlinNo * 4 + S32 * midPillar * 4 + ((postL - 1) + (postB - 1)) * 2 * 16) * chalaSum;
+      const E66 =
+        ((Y7 + 2) * sB + (Y8 + 2) * sL) * c3 +
+        ((Y7 + 2) * sB + (Y8 + 2) * sL) * (c4 + c5 + c6) * 2 +
+        (Y7 + 2 + Y8 + 2) * fasciaOn * chalaSum;
+
+      // Labour
+      const areaActual = L * B;
+      const areaExt = (L + extL) * (B + extB);
+      const E67 = areaExt * chalaSum;
+      const fabLabRate = (25 * c3 + 30 * c4 + 35 * c5 + 40 * c6) + fasciaOn * 1;
+
+      // Painting (zeroed out if GI Pipe)
+      const S_area =
+        postFt * postSz * perim / 304.8 +
+        mainPipeFt * rafterSz * perim / 304.8 +
+        webPipeFt * webSz * perim / 304.8;
+
+      const E68 = (S_area / 100) * 1.25 * (1 - giPipe);
+      const E69 = (S_area / 100) * 2.5 * (1 - giPipe);
+      const E70 = (E68 + E69) / 4;
+      const E71 = (S_area / 100) * 5.25 * (1 - giPipe);
+      const E72 = E71 / 9;
+      const E73 = E70 / 4;
+      const E74 = E68 + E69;
+      const E75 = S_area * (1 - giPipe);
+      const E76 = E63 * 90 * 0.14;
+
+      const pipeMatLabel = giPipe ? 'GI' : 'MS';
+      const pipeShapeLabel = roundPipe ? 'Round' : 'Square';
+
+      const boqRaw = [
+        { name: `${pipeMatLabel} ${pipeShapeLabel} Pipe — Posts (${postSz}mm × ${postThk}mm)`, qty: E48, unit: 'KG', baseRate: pipeRate, esc: escPipe, cat: 'pipes', catLabel: 'Structural Pipes', head: 'trussMat' },
+        { name: `${pipeMatLabel} ${pipeShapeLabel} Pipe — Truss, Purlins & Girder`, qty: E49, unit: 'KG', baseRate: pipeRate, esc: escPipe, cat: 'pipes', catLabel: 'Structural Pipes', head: 'trussMat' },
+        { name: 'MS Flat 6mm × 62–125mm (Truss)', qty: E50, unit: 'KG', baseRate: 65, esc: esc('msFlat'), cat: 'plates', catLabel: 'Plates & Flats', head: 'trussMat' },
+        { name: 'MS Flat 6mm × 40–62mm (Purlin Cleats)', qty: E51, unit: 'KG', baseRate: 66, esc: esc('msFlat'), cat: 'plates', catLabel: 'Plates & Flats', head: 'trussMat' },
+        { name: 'MS Flat 6mm × 25–40mm (Gutter Brackets)', qty: E52, unit: 'KG', baseRate: 66, esc: esc('msFlat'), cat: 'plates', catLabel: 'Plates & Flats', head: 'trussMat' },
+        { name: 'MS Base & Gusset Plate (10mm)', qty: E53, unit: 'KG', baseRate: 78, esc: esc('msPlate'), cat: 'plates', catLabel: 'Plates & Flats', head: 'trussMat' },
+        { name: `Roofing Sheet (${sheetLen} ft × ${sheetThk}mm)`, qty: E54, unit: 'PC', baseRate: sheetRate, esc: esc('roofSheet'), cat: 'sheets', catLabel: 'Roof Sheets & Trim', head: 'trussMat' },
+        { name: `Roof Gutter (${gutterW}" Width)`, qty: E55, unit: 'RFT', baseRate: 45 * gutterW * 3 / 12, esc: esc('roofSheet'), cat: 'sheets', catLabel: 'Roof Sheets & Trim', head: 'trussMat' },
+        { name: 'PVC Rainwater Downpipe (4")', qty: E56, unit: 'RFT', baseRate: 40, esc: esc('pvcHw'), cat: 'sewage', catLabel: 'Drainage & Fascia', head: 'trussMat' },
+        { name: 'PVC Bend (4")', qty: E57, unit: 'PC', baseRate: 35, esc: esc('pvcHw'), cat: 'sewage', catLabel: 'Drainage & Fascia', head: 'trussMat' },
+        { name: 'PVC Pipe Bracket', qty: E58, unit: 'PC', baseRate: 20, esc: esc('pvcHw'), cat: 'sewage', catLabel: 'Drainage & Fascia', head: 'trussMat' },
+        { name: `PVC Fascia Border (${fasciaW}" × ${fasciaThk}mm)`, qty: E59, unit: 'RFT', baseRate: (10 / 6 / 8) * fasciaW * fasciaThk, esc: esc('pvcHw'), cat: 'sewage', catLabel: 'Drainage & Fascia', head: 'trussMat' },
+        { name: `Ridge Cap (${ridgeW}" Width)`, qty: E60, unit: 'RFT', baseRate: 3.75 * ridgeW, esc: esc('roofSheet'), cat: 'sheets', catLabel: 'Roof Sheets & Trim', head: 'trussMat' },
+        { name: 'Self-Drilling Roofing Screws', qty: E61, unit: 'PC', baseRate: 2, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Screw Washers', qty: E62, unit: 'PC', baseRate: 1, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Welding Electrodes (10 No.)', qty: E63, unit: 'PKT', baseRate: 400, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Foundation Anchor Bolts (Large)', qty: E64, unit: 'PC', baseRate: 40, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Structural Nut-Bolts (Small)', qty: E65, unit: 'PC', baseRate: 20, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Nut-Bolts (1" × 1/4")', qty: E66, unit: 'PC', baseRate: 4, esc: esc('hardware'), cat: 'hardware', catLabel: 'Hardware & Welding', head: 'trussMat' },
+        { name: 'Roof Truss Fabrication & Erection Labour', qty: E67, unit: 'SFT', baseRate: fabLabRate, esc: esc('fabLabour'), cat: 'makingLab', catLabel: 'Fabrication Labour', head: 'trussLab' },
+        { name: 'Anti-Rust Primer', qty: E68, unit: 'LTR', baseRate: 375, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Anti-Rust Enamel Paint', qty: E69, unit: 'LTR', baseRate: 475, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'NC Thinner', qty: E70, unit: 'LTR', baseRate: 150, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Sandpaper (Emery Sheet)', qty: E71, unit: 'PC', baseRate: 25, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Cleaning Cloths', qty: E72, unit: 'PC', baseRate: 60, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Turpentine Oil', qty: E73, unit: 'LTR', baseRate: 130, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Painting Brushes', qty: E74, unit: 'PC', baseRate: 30, esc: esc('paintMat'), cat: 'paintMat', catLabel: 'Paint Materials', head: 'paintMat' },
+        { name: 'Truss Painting & Primer Labour', qty: E75, unit: 'SFT', baseRate: 22, esc: esc('paintLabour'), cat: 'paintLab', catLabel: 'Painting Labour', head: 'paintLab' },
+        { name: 'Welding Electricity Charges', qty: E76, unit: 'UNIT', baseRate: 13, esc: esc('power'), cat: 'power', catLabel: 'Power Charges', head: 'power' }
+      ];
+
+      let grandTotal = 0;
+      const buckets = {
+        pipes: { label: 'Structural Pipes', val: 0, color: 'bg-indigo-600' },
+        sheets: { label: 'Roof Sheets & Trim', val: 0, color: 'bg-sky-500' },
+        makingLab: { label: 'Fabrication Labour', val: 0, color: 'bg-amber-500' },
+        plates: { label: 'Plates & Flats', val: 0, color: 'bg-slate-700' },
+        paintLab: { label: 'Painting Labour', val: 0, color: 'bg-emerald-500' },
+        paintMat: { label: 'Paint Materials', val: 0, color: 'bg-teal-500' },
+        hardware: { label: 'Hardware & Welding', val: 0, color: 'bg-violet-500' },
+        sewage: { label: 'Drainage & Fascia', val: 0, color: 'bg-cyan-500' },
+        power: { label: 'Power Charges', val: 0, color: 'bg-rose-500' }
+      };
+      const heads = { trussMat: 0, trussLab: 0, paintMat: 0, paintLab: 0, power: 0 };
+
+      const boq = boqRaw.map(item => {
+        const effectiveRate = item.baseRate * (1 + item.esc);
+        const amount = item.qty * effectiveRate;
+        grandTotal += amount;
+        buckets[item.cat].val += amount;
+        heads[item.head] += amount;
+        return { ...item, rate: effectiveRate, amount };
+      });
+
+      const schedule = [
+        { name: `${pipeMatLabel} ${pipeShapeLabel} Pipe — Posts`, q1: postFt, u1: 'FT', q2: E48, u2: 'KG' },
+        { name: `${pipeMatLabel} ${pipeShapeLabel} Pipe — Main Truss, Girder & Purlins`, q1: mainPipeFt, u1: 'FT', q2: mainPipeFt * P28, u2: 'KG' },
+        { name: `${pipeMatLabel} ${pipeShapeLabel} Pipe — Verticals & Diagonals`, q1: webPipeFt, u1: 'FT', q2: webPipeFt * P29, u2: 'KG' },
+        { name: 'MS Flat 6mm × 62–125mm (Truss)', q1: null, u1: '—', q2: null, u2: '—' },
+        { name: 'MS Flat 6mm × 40–62mm (Purlin Cleats)', q1: purlinFlatFt, u1: 'FT', q2: E51, u2: 'KG' },
+        { name: 'MS Flat 6mm × 25–40mm (Gutter Brackets)', q1: gutterBracketFt, u1: 'FT', q2: E52, u2: 'KG' },
+        { name: 'MS Base & Gusset Plate (10mm)', q1: plateSft, u1: 'SFT', q2: E53, u2: 'KG' },
+        { name: `Roofing Sheet (${sheetLen} ft × ${sheetThk}mm)`, q1: E54, u1: 'PC', q2: sheetKg, u2: 'KG' },
+        { name: `Roof Gutter (${gutterW}" Width)`, q1: E55, u1: 'FT', q2: gutterKg, u2: 'KG' },
+        { name: 'PVC Rainwater Downpipe (4")', q1: E56, u1: 'FT', q2: E56, u2: 'RFT' },
+        { name: 'PVC Bend (4")', q1: E57, u1: 'PC', q2: E57, u2: 'PC' },
+        { name: 'PVC Pipe Bracket', q1: E58, u1: 'PC', q2: E58, u2: 'PC' },
+        { name: `PVC Fascia Border (${fasciaW}" × ${fasciaThk}mm)`, q1: E59, u1: 'FT', q2: E59, u2: 'RFT' },
+        { name: `Ridge Cap (${ridgeW}" Width)`, q1: E60, u1: 'FT', q2: ridgeKg, u2: 'KG' },
+        { name: 'Self-Drilling Roofing Screws', q1: E61, u1: 'PC', q2: E61, u2: 'PC' },
+        { name: 'Screw Washers', q1: E62, u1: 'PC', q2: E62, u2: 'PC' },
+        { name: 'Welding Electrodes (10 No.)', q1: E63, u1: 'PKT', q2: E63, u2: 'PKT' },
+        { name: 'Foundation Anchor Bolts (Large)', q1: E64, u1: 'PC', q2: E64, u2: 'PC' },
+        { name: 'Structural Nut-Bolts (Small)', q1: E65, u1: 'PC', q2: E65, u2: 'PC' },
+        { name: 'Nut-Bolts (1" × 1/4")', q1: E66, u1: 'PC', q2: E66, u2: 'PC' }
+      ];
+
+      const totalSteelKg = E48 + E49 + E50 + E51 + E52 + E53;
+
+      return {
+        boq,
+        schedule,
+        grandTotal,
+        areaActual,
+        areaExt,
+        costPerSftActual: areaActual > 0 ? grandTotal / areaActual : 0,
+        costPerSftExt: areaExt > 0 ? grandTotal / areaExt : 0,
+        totalSteelKg,
+        sheetKg,
+        hipPurlin,
+        buckets,
+        heads
+      };
+    }
+
+    // =========================================================================
+    // 3. LIVE ARCHITECTURAL SVG DIAGRAM
+    // =========================================================================
+    function renderRoofSVG(s) {
+      const chala = s.c3 ? 1 : s.c4 ? 2 : s.c5 ? 3 : 4;
+      const slopeAlongL = s.sL === 1;
+      const { L, B, extL, extB, angle, hipPct } = s;
+
+      const px = 34, py = 34, pw = 175, ph = 104;
+      const hipDx = pw * Math.min(0.42, Math.max(0.15, hipPct / 100));
+      const hipDy = ph * Math.min(0.42, Math.max(0.15, hipPct / 100));
+
+      let colDots = '';
+      const colsL = Math.min(14, Math.max(2, Math.floor(s.postL)));
+      const colsB = Math.min(10, Math.max(2, Math.floor(s.postB)));
+      for (let i = 0; i < colsL; i++) {
+        const cx = px + (i / (colsL - 1)) * pw;
+        colDots += `<circle cx="${cx}" cy="${py}" r="2.3" fill="#0f172a" />`;
+        colDots += `<circle cx="${cx}" cy="${py + ph}" r="2.3" fill="#0f172a" />`;
+      }
+      for (let j = 1; j < colsB - 1; j++) {
+        const cy = py + (j / (colsB - 1)) * ph;
+        colDots += `<circle cx="${px}" cy="${cy}" r="2.3" fill="#0f172a" />`;
+        colDots += `<circle cx="${px + pw}" cy="${cy}" r="2.3" fill="#0f172a" />`;
+      }
+      const midP = Math.min(8, Math.max(0, Math.floor(s.midPillar)));
+      for (let m = 1; m <= midP; m++) {
+        const mx = px + (m / (midP + 1)) * pw;
+        colDots += `<circle cx="${mx}" cy="${py + ph / 2}" r="2.4" fill="#4f46e5" />`;
+      }
+
+      let planLines = '';
+      if (chala === 1) {
+        planLines = slopeAlongL
+          ? `<line x1="${px + 25}" y1="${py + ph/2}" x2="${px + pw - 25}" y2="${py + ph/2}" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)" />`
+          : `<line x1="${px + pw/2}" y1="${py + 18}" x2="${px + pw/2}" y2="${py + ph - 18}" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow)" />`;
+      } else if (chala === 2) {
+        planLines = slopeAlongL
+          ? `<line x1="${px + pw/2}" y1="${py}" x2="${px + pw/2}" y2="${py + ph}" stroke="#4f46e5" stroke-width="2.5" />`
+          : `<line x1="${px}" y1="${py + ph/2}" x2="${px + pw}" y2="${py + ph/2}" stroke="#4f46e5" stroke-width="2.5" />`;
+      } else if (chala === 3) {
+        if (!slopeAlongL) {
+          const rx1 = px + hipDx, rx2 = px + pw, ry = py + ph / 2;
+          planLines = `
+            <line x1="${rx1}" y1="${ry}" x2="${rx2}" y2="${ry}" stroke="#4f46e5" stroke-width="2.5" />
+            <line x1="${px}" y1="${py}" x2="${rx1}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px}" y1="${py + ph}" x2="${rx1}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />`;
+        } else {
+          const rx = px + pw / 2, ry1 = py + hipDy, ry2 = py + ph;
+          planLines = `
+            <line x1="${rx}" y1="${ry1}" x2="${rx}" y2="${ry2}" stroke="#4f46e5" stroke-width="2.5" />
+            <line x1="${px}" y1="${py}" x2="${rx}" y2="${ry1}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px + pw}" y1="${py}" x2="${rx}" y2="${ry1}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />`;
+        }
+      } else {
+        if (!slopeAlongL) {
+          const rx1 = px + hipDx, rx2 = px + pw - hipDx, ry = py + ph / 2;
+          planLines = `
+            <line x1="${rx1}" y1="${ry}" x2="${rx2}" y2="${ry}" stroke="#4f46e5" stroke-width="2.5" />
+            <line x1="${px}" y1="${py}" x2="${rx1}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px}" y1="${py + ph}" x2="${rx1}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px + pw}" y1="${py}" x2="${rx2}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px + pw}" y1="${py + ph}" x2="${rx2}" y2="${ry}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />`;
+        } else {
+          const rx = px + pw / 2, ry1 = py + hipDy, ry2 = py + ph - hipDy;
+          planLines = `
+            <line x1="${rx}" y1="${ry1}" x2="${rx}" y2="${ry2}" stroke="#4f46e5" stroke-width="2.5" />
+            <line x1="${px}" y1="${py}" x2="${rx}" y2="${ry1}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px + pw}" y1="${py}" x2="${rx}" y2="${ry1}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px}" y1="${py + ph}" x2="${rx}" y2="${ry2}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />
+            <line x1="${px + pw}" y1="${py + ph}" x2="${rx}" y2="${ry2}" stroke="#6366f1" stroke-width="1.8" stroke-dasharray="4 2" />`;
+        }
+      }
+
+      const ovX = extL > 0 ? 5 : 0;
+      const ovY = extB > 0 ? 5 : 0;
+      const overhangRect = (ovX > 0 || ovY > 0)
+        ? `<rect x="${px - ovX}" y="${py - ovY}" width="${pw + ovX * 2}" height="${ph + ovY * 2}" rx="3" fill="none" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3 3" />`
+        : '';
+
+      const ex = 248, ey = 138, ew = 148;
+      const peakH = Math.min(76, Math.max(20, (ew / 2) * Math.tan((angle * Math.PI) / 180) * 1.4));
+      let elevPath = '';
+      if (chala === 1) {
+        elevPath = `
+          <polygon points="${ex},${ey} ${ex + ew},${ey} ${ex},${ey - peakH}" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+          <line x1="${ex + ew/3}" y1="${ey}" x2="${ex + ew/3}" y2="${ey - peakH * 0.66}" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="${ex + 2*ew/3}" y1="${ey}" x2="${ex + 2*ew/3}" y2="${ey - peakH * 0.33}" stroke="#94a3b8" stroke-width="1.2" />`;
+      } else {
+        elevPath = `
+          <polygon points="${ex},${ey} ${ex + ew},${ey} ${ex + ew/2},${ey - peakH}" fill="#eef2ff" stroke="#1e293b" stroke-width="2" />
+          <line x1="${ex + ew/2}" y1="${ey}" x2="${ex + ew/2}" y2="${ey - peakH}" stroke="#4f46e5" stroke-width="1.5" />
+          <line x1="${ex + ew/4}" y1="${ey}" x2="${ex + ew/4}" y2="${ey - peakH/2}" stroke="#94a3b8" stroke-width="1.2" />
+          <line x1="${ex + 3*ew/4}" y1="${ey}" x2="${ex + 3*ew/4}" y2="${ey - peakH/2}" stroke="#94a3b8" stroke-width="1.2" />`;
+      }
+
+      document.getElementById('roofSvgContainer').innerHTML = `
+        <svg viewBox="0 0 420 175" class="w-full h-auto max-h-[220px]">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+            </marker>
+          </defs>
+          <text x="${px}" y="18" font-size="10" font-weight="700" fill="#64748b">TOP PLAN (${chala}-CHALA)</text>
+          <text x="${ex}" y="18" font-size="10" font-weight="700" fill="#64748b">SIDE ELEVATION</text>
+          ${overhangRect}
+          <rect x="${px}" y="${py}" width="${pw}" height="${ph}" rx="2" fill="#ffffff" stroke="#1e293b" stroke-width="2" />
+          ${planLines}
+          ${colDots}
+          <text x="${px + pw/2}" y="${py + ph + 19}" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">L = ${L}${extL > 0 ? `+${extL}` : ''} ft</text>
+          <text x="${px - 12}" y="${py + ph/2}" text-anchor="middle" font-size="10" font-weight="600" fill="#334155" transform="rotate(-90 ${px - 12} ${py + ph/2})">B = ${B}${extB > 0 ? `+${extB}` : ''} ft</text>
+          ${elevPath}
+          <line x1="${ex}" y1="${ey}" x2="${ex}" y2="${ey + 14}" stroke="#334155" stroke-width="3" />
+          <line x1="${ex + ew}" y1="${ey}" x2="${ex + ew}" y2="${ey + 14}" stroke="#334155" stroke-width="3" />
+          <text x="${ex + ew/2}" y="${ey + 22}" text-anchor="middle" font-size="10" font-weight="600" fill="#4f46e5">Angle: ${angle}° • Post: ${s.postH} ft</text>
+        </svg>
+      `;
+      document.getElementById('svgBadge').textContent = `${angle}° Pitch • ${slopeAlongL ? 'Length' : 'Breadth'} Slope`;
+    }
+
+    // =========================================================================
+    // 4. UI SYNC & PAGE NAVIGATION
+    // =========================================================================
+    const INPUT_MAP = [
+      ['inL', 'L'], ['inB', 'B'], ['inExtL', 'extL'], ['inExtB', 'extB'],
+      ['inPostL', 'postL'], ['inPostB', 'postB'], ['inPostH', 'postH'], ['inMidPillar', 'midPillar'],
+      ['inPostSz', 'postSz'], ['inPostThk', 'postThk'], ['inRafterSz', 'rafterSz'], ['inRafterThk', 'rafterThk'],
+      ['inWebSz', 'webSz'], ['inWebThk', 'webThk'], ['inAngle', 'angle'], ['inWebNo', 'webNo'],
+      ['inRailingNo', 'railingNo'], ['inPurlinNo', 'purlinNo'], ['inLowerPurlin', 'lowerPurlin'],
+      ['inGirderH', 'girderH'], ['inGirderGap', 'girderGap'], ['inHipPct', 'hipPct'],
+      ['inSideWeb', 'sideWeb'], ['inMidWeb', 'midWeb'], ['inSheetLen', 'sheetLen'],
+      ['inSheetThk', 'sheetThk'], ['inGutterW', 'gutterW'], ['inRidgeW', 'ridgeW'],
+      ['inFasciaW', 'fasciaW'], ['inFasciaThk', 'fasciaThk']
+    ];
+
+    const CHECK_MAP = [
+      ['chkBranded', 'msBranded'],
+      ['chkMsPost', 'msPost'],
+      ['chkGirder', 'girderOn'],
+      ['chkFascia', 'fasciaOn']
+    ];
+
+    function goToPage(pageNum) {
+      currentPage = pageNum;
+      document.querySelectorAll('.page-view').forEach((el, idx) => {
+        el.classList.toggle('hidden', idx + 1 !== pageNum);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isAct = Number(btn.dataset.page) === pageNum;
+        const numSpan = btn.querySelector('.nav-num');
+        if (isAct) {
+          btn.className = 'nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 bg-indigo-600 text-white shadow-xs';
+          numSpan.className = 'w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num bg-white text-indigo-700';
+        } else {
+          btn.className = 'nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5 text-slate-300 hover:bg-slate-800 hover:text-white';
+          numSpan.className = 'w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num bg-slate-700 text-slate-200';
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncInputsFromState() {
+      INPUT_MAP.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = state[key];
+      });
+      CHECK_MAP.forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.checked = state[key] === 1;
+      });
+
+      const activeChala = state.c3 ? 1 : state.c4 ? 2 : state.c5 ? 3 : 4;
+      document.getElementById('badgeChala').textContent = `${activeChala}-Chala Selected`;
+      document.querySelectorAll('.chala-card').forEach(btn => {
+        const isSel = Number(btn.dataset.chala) === activeChala;
+        btn.className = `chala-card p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center gap-2 ${
+          isSel ? 'border-indigo-600 bg-indigo-50/70 text-indigo-700 ring-1 ring-indigo-600' : 'border-slate-200 bg-white text-slate-500 hover:border-slate-300'
+        }`;
+      });
+
+      const hipActive = state.c5 === 1 || state.c6 === 1;
+      const hipSec = document.getElementById('hipSection');
+      const hipBadge = document.getElementById('hipStatusBadge');
+      hipSec.classList.toggle('opacity-45', !hipActive);
+      hipBadge.textContent = hipActive ? 'Active' : 'Inactive';
+      hipBadge.className = hipActive
+        ? 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white'
+        : 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-slate-300 text-slate-600';
+
+      const setPair = (idA, idB, isA) => {
+        const a = document.getElementById(idA);
+        const b = document.getElementById(idB);
+        const on = 'bg-white text-indigo-700 shadow-xs';
+        const off = 'text-slate-600 hover:text-slate-900';
+        a.className = `py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${isA ? on : off}`;
+        b.className = `py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer ${!isA ? on : off}`;
+      };
+
+      setPair('btnSlopeL', 'btnSlopeB', state.sL === 1);
+      setPair('btnMatMS', 'btnMatGI', state.giPipe === 0);
+      setPair('btnShapeSq', 'btnShapeRd', state.roundPipe === 0);
+      setPair('btnBrandStd', 'btnBrandTop', state.brandLow === 1);
+
+      document.querySelectorAll('.profile-btn').forEach(btn => {
+        const p = btn.dataset.profile;
+        const isSel = (p === 'dr' && state.profDR === 1) || (p === 'tile' && state.profTile === 1) || (p === 'corr' && state.profCorr === 1);
+        btn.className = `profile-btn py-2 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+          isSel ? 'bg-white text-indigo-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'
+        }`;
+      });
+
+      // Clean 2-column Market Rates Table (₹ prefix for unit rates, % suffix + badge for % change items)
+      document.getElementById('rateTableBody').innerHTML = RATE_META.map(m => {
+        if (m.mode === 'pct') {
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-5 font-medium text-slate-700">
+                <span>${m.label}</span>
+                <span class="ml-2 inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">% Increase / Decrease</span>
+              </td>
+              <td class="py-3 px-5 text-right">
+                <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
+                  <input type="number" data-rate-key="${m.key}" value="${state.currRates[m.key]}" step="1" min="-99" max="500" placeholder="e.g. 10 or -10"
+                    class="rate-input w-24 text-right px-2.5 py-1.5 bg-transparent text-sm font-semibold tabular-nums focus:outline-none" />
+                  <span class="px-2.5 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold border-l border-slate-200">%</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3 px-5 font-medium text-slate-700">${m.label}</td>
+            <td class="py-3 px-5 text-right">
+              <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
+                <span class="px-2.5 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold border-r border-slate-200">₹</span>
+                <input type="number" data-rate-key="${m.key}" value="${state.currRates[m.key]}" step="1" min="1"
+                  class="rate-input w-24 text-right px-2.5 py-1.5 bg-transparent text-sm font-semibold tabular-nums focus:outline-none" />
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateAllOutputs() {
+      const res = calculateEstimator(state);
+      lastCalc = res;
+
+      const totalMat = res.heads.trussMat + res.heads.paintMat + res.heads.power;
+      const totalLab = res.heads.trussLab + res.heads.paintLab;
+
+      // Persistent Live Estimate Strip
+      document.getElementById('stripTotalCost').textContent = fmtINR(res.grandTotal);
+      document.getElementById('stripCostPerSft').textContent = fmtINR(res.costPerSftActual);
+      document.getElementById('stripArea').textContent = `${fmtNum(res.areaActual, 0)} / ${fmtNum(res.areaExt, 0)} SFT`;
+
+      // Page 1 Live Areas & SVG
+      document.getElementById('dimActualArea').textContent = `${fmtNum(res.areaActual, 0)} SFT`;
+      document.getElementById('dimExtArea').textContent = `${fmtNum(res.areaExt, 0)} SFT`;
+      renderRoofSVG(state);
+
+      // Page 2 Auto Hip Purlins
+      document.getElementById('autoHipPurlin').textContent = res.hipPurlin;
+
+      // Page 4 KPIs
+      document.getElementById('kpiTotalCost').textContent = fmtINR(res.grandTotal);
+      document.getElementById('kpiMatLabSplit').textContent = `Mat: ${fmtINR(totalMat)} • Lab: ${fmtINR(totalLab)}`;
+      document.getElementById('kpiCostPerSftActual').textContent = fmtINR(res.costPerSftActual);
+      document.getElementById('kpiActualAreaLabel').textContent = `${fmtNum(res.areaActual, 0)} SFT Actual Area`;
+      document.getElementById('kpiCostPerSftExt').textContent = fmtINR(res.costPerSftExt);
+      document.getElementById('kpiExtAreaLabel').textContent = `${fmtNum(res.areaExt, 0)} SFT Extended Area`;
+      document.getElementById('kpiSteelWeight').textContent = `${fmtNum(res.totalSteelKg, 2)} kg`;
+      document.getElementById('kpiSteelSub').textContent = `${(res.totalSteelKg / 1000).toFixed(2)} MT • Sheets: ${fmtNum(res.sheetKg, 2)} kg`;
+
+      // Page 4 Summary of Works
+      const actArea = Math.max(1, res.areaActual);
+      const worksRows = [
+        { name: 'Terrace Truss Roof', mat: res.heads.trussMat, lab: res.heads.trussLab },
+        { name: 'Painting Expense', mat: res.heads.paintMat, lab: res.heads.paintLab },
+        { name: 'Power Charges', mat: res.heads.power, lab: 0 }
+      ];
+      document.getElementById('summaryWorksBody').innerHTML = worksRows.map(w => {
+        const tot = w.mat + w.lab;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2 font-semibold text-slate-700">${w.name}</td>
+            <td class="py-2 text-right text-slate-600">${fmtINR(w.mat)}</td>
+            <td class="py-2 text-right text-slate-600">${fmtINR(w.lab)}</td>
+            <td class="py-2 text-right font-bold text-slate-900">${fmtINR(tot)}</td>
+            <td class="py-2 text-right text-indigo-600 font-semibold">₹${(tot / actArea).toFixed(2)}</td>
+          </tr>
+        `;
+      }).join('') + `
+        <tr class="bg-slate-50 font-bold border-t border-slate-200">
+          <td class="py-2 text-slate-900">Total Project</td>
+          <td class="py-2 text-right text-slate-900">${fmtINR(totalMat)}</td>
+          <td class="py-2 text-right text-slate-900">${fmtINR(totalLab)}</td>
+          <td class="py-2 text-right text-indigo-700">${fmtINR(res.grandTotal)}</td>
+          <td class="py-2 text-right text-indigo-700">₹${res.costPerSftActual.toFixed(2)}</td>
+        </tr>
+      `;
+
+      const matPct = res.grandTotal > 0 ? (totalMat / res.grandTotal) * 100 : 0;
+      const labPct = 100 - matPct;
+      document.getElementById('ratioMatLabel').textContent = `Materials & Power: ${matPct.toFixed(1)}%`;
+      document.getElementById('ratioLabLabel').textContent = `Labour: ${labPct.toFixed(1)}%`;
+      document.getElementById('ratioMatBar').style.width = `${matPct}%`;
+      document.getElementById('ratioLabBar').style.width = `${labPct}%`;
+
+      // Page 4 Cost Breakdown Chart
+      const sortedBuckets = Object.values(res.buckets).sort((a, b) => b.val - a.val);
+      const maxBucket = Math.max(1, sortedBuckets[0].val);
+      document.getElementById('materialChartGrid').innerHTML = sortedBuckets.map(b => {
+        const pct = res.grandTotal > 0 ? (b.val / res.grandTotal) * 100 : 0;
+        const barW = (b.val / maxBucket) * 100;
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-700">${b.label}</span>
+              <span class="font-bold tabular-nums text-slate-900">${fmtINR(b.val)} <span class="text-[10px] font-medium text-slate-400">(${pct.toFixed(1)}%)</span></span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="${b.color} h-full rounded-full transition-all duration-300" style="width: ${barW}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderBoqTable();
+      renderScheduleTable();
+    }
+
+    function renderBoqTable() {
+      if (!lastCalc) return;
+      const q = (document.getElementById('boqSearch').value || '').toLowerCase();
+      const cat = document.getElementById('boqCategoryFilter').value;
+      const filtered = lastCalc.boq.filter(item =>
+        item.name.toLowerCase().includes(q) && (cat === 'all' || item.cat === cat)
+      );
+
+      document.getElementById('boqTableBody').innerHTML = filtered.map((item, i) => `
+        <tr class="hover:bg-indigo-50/40 transition-colors">
+          <td class="py-2.5 px-3 text-slate-400 font-medium">${i + 1}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-800">${item.name}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-semibold">${item.catLabel}</span></td>
+          <td class="py-2.5 px-3 text-right font-semibold text-slate-700">${fmtNum(item.qty, 2)}</td>
+          <td class="py-2.5 px-3 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${item.unit}</span></td>
+          <td class="py-2.5 px-3 text-right text-slate-600">${fmtINR(item.rate)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-slate-900">${fmtINR(item.amount)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('boqGrandTotal').textContent = fmtINR(lastCalc.grandTotal);
+    }
+
+    function renderScheduleTable() {
+      if (!lastCalc) return;
+      const q = (document.getElementById('schedSearch').value || '').toLowerCase();
+      const filtered = lastCalc.schedule.filter(item => item.name.toLowerCase().includes(q));
+
+      document.getElementById('scheduleTableBody').innerHTML = filtered.map((item, i) => `
+        <tr class="hover:bg-indigo-50/40 transition-colors">
+          <td class="py-2.5 px-4 text-slate-400 font-medium">${i + 1}</td>
+          <td class="py-2.5 px-4 font-medium text-slate-800">${item.name}</td>
+          <td class="py-2.5 px-4 text-right font-semibold text-slate-700">${item.q1 === null ? '—' : fmtNum(item.q1, 2)}</td>
+          <td class="py-2.5 px-4 text-center"><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-bold">${item.u1}</span></td>
+          <td class="py-2.5 px-4 text-right font-bold text-indigo-700">${item.q2 === null ? '—' : fmtNum(item.q2, 2)}</td>
+          <td class="py-2.5 px-4 text-center"><span class="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 text-[10px] font-bold">${item.u2}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & EXPORTS
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => goToPage(Number(btn.dataset.page)));
+    });
+    document.querySelectorAll('.goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => goToPage(Number(btn.dataset.goto)));
+    });
+
+    INPUT_MAP.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        state[key] = isNaN(val) ? 0 : val;
+        updateAllOutputs();
+      });
+    });
+
+    CHECK_MAP.forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', (e) => {
+        state[key] = e.target.checked ? 1 : 0;
+        updateAllOutputs();
+      });
+    });
+
+    document.querySelectorAll('.chala-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const ch = Number(btn.dataset.chala);
+        state.c3 = ch === 1 ? 1 : 0;
+        state.c4 = ch === 2 ? 1 : 0;
+        state.c5 = ch === 3 ? 1 : 0;
+        state.c6 = ch === 4 ? 1 : 0;
+        syncInputsFromState();
+        updateAllOutputs();
+      });
+    });
+
+    document.getElementById('btnSlopeL').addEventListener('click', () => { state.sL = 1; state.sB = 0; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnSlopeB').addEventListener('click', () => { state.sL = 0; state.sB = 1; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnMatMS').addEventListener('click', () => { state.giPipe = 0; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnMatGI').addEventListener('click', () => { state.giPipe = 1; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnShapeSq').addEventListener('click', () => { state.roundPipe = 0; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnShapeRd').addEventListener('click', () => { state.roundPipe = 1; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnBrandStd').addEventListener('click', () => { state.brandLow = 1; state.brandTop = 0; syncInputsFromState(); updateAllOutputs(); });
+    document.getElementById('btnBrandTop').addEventListener('click', () => { state.brandLow = 0; state.brandTop = 1; syncInputsFromState(); updateAllOutputs(); });
+
+    document.querySelectorAll('.profile-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.profile;
+        state.profDR = p === 'dr' ? 1 : 0;
+        state.profTile = p === 'tile' ? 1 : 0;
+        state.profCorr = p === 'corr' ? 1 : 0;
+        syncInputsFromState();
+        updateAllOutputs();
+      });
+    });
+
+    document.getElementById('rateTableBody').addEventListener('input', (e) => {
+      if (!e.target.classList.contains('rate-input')) return;
+      const key = e.target.dataset.rateKey;
+      const val = parseFloat(e.target.value);
+      state.currRates[key] = isNaN(val) ? 0 : val;
+      updateAllOutputs();
+    });
+
+    document.getElementById('btnResetRates').addEventListener('click', () => {
+      state.currRates = { ...DEFAULTS.currRates };
+      syncInputsFromState();
+      updateAllOutputs();
+      showToast('Market rates reset to defaults');
+    });
+
+    document.getElementById('btnResetAll').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULTS));
+      syncInputsFromState();
+      updateAllOutputs();
+      showToast('All inputs and rates reset to defaults');
+    });
+
+    document.getElementById('boqSearch').addEventListener('input', renderBoqTable);
+    document.getElementById('boqCategoryFilter').addEventListener('change', renderBoqTable);
+    document.getElementById('schedSearch').addEventListener('input', renderScheduleTable);
+
+    // Clean CSV Exports
+    document.querySelectorAll('.btn-export-boq').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!lastCalc) return;
+        const headers = ['#', 'Item Description', 'Category', 'Quantity', 'Unit', 'Rate (INR)', 'Amount (INR)'];
+        const rows = lastCalc.boq.map((item, i) => [
+          i + 1, `"${item.name.replace(/"/g, '""')}"`, `"${item.catLabel}"`,
+          item.qty.toFixed(2), item.unit, item.rate.toFixed(2), item.amount.toFixed(2)
+        ]);
+        rows.push(['', '"TOTAL ESTIMATED PROJECT COST"', '', '', '', '', lastCalc.grandTotal.toFixed(2)]);
+        downloadCsv([headers.join(','), ...rows.map(r => r.join(','))].join('\n'), `Roof_Truss_BOQ_${state.L}x${state.B}ft.csv`);
+        showToast('Bill of Quantities exported as CSV');
+      });
+    });
+
+    document.querySelectorAll('.btn-export-sched').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (!lastCalc) return;
+        const headers = ['#', 'Material Description', 'Qty', 'Unit', 'Alt. Qty', 'Unit'];
+        const rows = lastCalc.schedule.map((item, i) => [
+          i + 1, `"${item.name.replace(/"/g, '""')}"`,
+          item.q1 === null ? '' : item.q1.toFixed(2), item.u1,
+          item.q2 === null ? '' : item.q2.toFixed(2), item.u2
+        ]);
+        downloadCsv([headers.join(','), ...rows.map(r => r.join(','))].join('\n'), `Roof_Truss_Materials_Schedule_${state.L}x${state.B}ft.csv`);
+        showToast('Materials Schedule exported as CSV');
+      });
+    });
+
+    function downloadCsv(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.querySelectorAll('.btn-print-quote').forEach(btn => {
+      btn.addEventListener('click', () => window.print());
+    });
+
+    // Init
+    window.addEventListener('DOMContentLoaded', () => {
+      syncInputsFromState();
+      updateAllOutputs();
+      goToPage(1);
+    });
+  </script>
 </body>
 </html>
