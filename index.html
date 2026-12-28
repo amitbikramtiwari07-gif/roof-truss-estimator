@@ -243,13 +243,13 @@
 
             <div class="pt-4 border-t border-slate-100">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Posts &amp; Pillars</h3>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 items-end">
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Post (Length Side)</label>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Posts (Length Side)</label>
                   <input type="number" id="inPostL" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
                 </div>
                 <div>
-                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Post (Breadth Side)</label>
+                  <label class="block text-xs font-medium text-slate-600 mb-1">No. of Posts (Breadth Side)</label>
                   <input type="number" id="inPostB" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
                 </div>
                 <div>
@@ -357,7 +357,7 @@
           <!-- Pipe Sizes & Thicknesses -->
           <div class="pt-4 border-t border-slate-100">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Pipe Sizes &amp; Wall Thickness</h3>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Post Pipe Size (mm)</label>
                 <input type="number" id="inPostSz" step="1" min="20" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -375,11 +375,11 @@
                 <input type="number" id="inRafterThk" step="0.1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical &amp; Diagonal Size (mm)</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical Member &amp; Diagonal Size (mm)</label>
                 <input type="number" id="inWebSz" step="1" min="15" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical &amp; Diagonal Thickness (mm)</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Vertical Member &amp; Diagonal Thickness (mm)</label>
                 <input type="number" id="inWebThk" step="0.1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
@@ -389,25 +389,25 @@
         <!-- Truss Framing & Girder -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Truss Framing &amp; Side Girder</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Rafter Angle (°)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-slate-600 mb-1">Truss Rafter Angle (Roof Slope Gradient) (°)</label>
               <input type="number" id="inAngle" step="0.5" min="5" max="45" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Vertical Webs</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Vertical Web Member Count</label>
               <input type="number" id="inWebNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Truss Railings</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Truss Railing (Kainchi) Count</label>
               <input type="number" id="inRailingNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Purlins Count</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Purlin Count</label>
               <input type="number" id="inPurlinNo" step="1" min="2" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
-            <div class="col-span-2">
-              <label class="block text-xs font-medium text-slate-600 mb-1">Lower Purlins Count</label>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Lower Purlin Count</label>
               <input type="number" id="inLowerPurlin" step="1" min="0" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
           </div>
@@ -441,7 +441,7 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">3/4-Chala Hip Settings</h3>
               <span id="hipStatusBadge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-600 text-white">Active</span>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Hip Length % per Side</label>
                 <input type="number" id="inHipPct" step="1" min="5" max="45" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -451,11 +451,11 @@
                 <div id="autoHipPurlin" class="w-full px-3 py-2 text-sm font-bold tabular-nums bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl">5</div>
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Side Truss Vertical Webs</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">No. of Side Truss Vertical Web Members</label>
                 <input type="number" id="inSideWeb" step="1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium text-slate-600 mb-1">Middle Truss Vertical Webs</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">No. of Middle Truss Vertical Web Members</label>
                 <input type="number" id="inMidWeb" step="1" min="1" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
               </div>
             </div>
