@@ -12,6 +12,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Iconify -->
   <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <!-- jsPDF & AutoTable for direct Android/iOS/Desktop PDF Download & Sharing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -46,35 +49,78 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
-    @media print {
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-      }
-      .no-print {
-        display: none !important;
-      }
-      .print-only-block {
-        display: block !important;
-      }
-      .print-break-inside {
-        break-inside: avoid;
-      }
-      header {
-        background: #0f172a !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print">
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
     <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium border border-slate-700">
       <iconify-icon icon="lucide:check-circle-2" class="text-emerald-400 text-lg"></iconify-icon>
       <span id="toastMsg">Updated</span>
+    </div>
+  </div>
+
+  <!-- Export & Share Modal (Android / Mobile Friendly) -->
+  <div id="shareModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+            <iconify-icon icon="lucide:share-2" class="text-lg"></iconify-icon>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Export &amp; Share Estimate</h3>
+            <p class="text-[11px] text-slate-500">Save PDF or send directly to clients on WhatsApp</p>
+          </div>
+        </div>
+        <button id="btnCloseShareModal" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 transition-colors cursor-pointer" aria-label="Close modal">
+          <iconify-icon icon="lucide:x" class="text-lg"></iconify-icon>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3">
+        <!-- Quick Summary Preview -->
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 text-xs space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-500">Configuration</span>
+            <span id="modalConfigText" class="font-semibold text-slate-800">4-Chala • 130×80 ft</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Estimated Total</span>
+            <span id="modalTotalText" class="font-extrabold text-indigo-700 tabular-nums">₹0.00</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">Rate / SFT (Actual)</span>
+            <span id="modalPerSftText" class="font-semibold text-slate-800 tabular-nums">₹0.00</span>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <button id="btnModalSharePdf" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <iconify-icon icon="lucide:file-down" class="text-lg"></iconify-icon>
+            <span>Share / Download PDF Quote</span>
+          </span>
+          <iconify-icon icon="lucide:chevron-right" class="text-base opacity-80"></iconify-icon>
+        </button>
+
+        <button id="btnModalWhatsApp" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-xs transition-colors cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <iconify-icon icon="lucide:message-circle" class="text-lg"></iconify-icon>
+            <span>Share Summary on WhatsApp</span>
+          </span>
+          <iconify-icon icon="lucide:chevron-right" class="text-base opacity-80"></iconify-icon>
+        </button>
+
+        <button id="btnModalCopyText" type="button" class="w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-semibold transition-colors cursor-pointer">
+          <span class="flex items-center gap-2.5">
+            <iconify-icon icon="lucide:copy" class="text-lg text-slate-500"></iconify-icon>
+            <span>Copy Estimate Text</span>
+          </span>
+          <iconify-icon icon="lucide:chevron-right" class="text-base text-slate-400"></iconify-icon>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -96,7 +142,7 @@
       </div>
 
       <!-- 5-Step Navigation Buttons -->
-      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-print" aria-label="Estimator Steps">
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" aria-label="Estimator Steps">
         <button type="button" data-page="1" class="nav-btn px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-1.5">
           <span class="w-5 h-5 rounded-full text-[11px] flex items-center justify-center font-bold nav-num">1</span>
           <span>Roof &amp; Dimensions</span>
@@ -122,7 +168,7 @@
   </header>
 
   <!-- Persistent Live Estimate Strip -->
-  <div class="bg-white border-b border-slate-200 shadow-xs sticky top-[64px] sm:top-[68px] z-30 no-print">
+  <div class="bg-white border-b border-slate-200 shadow-xs sticky top-[64px] sm:top-[68px] z-30">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-4 sm:gap-7">
         <div>
@@ -217,11 +263,11 @@
             </div>
           </div>
 
-          <!-- Dimensions & Posts -->
+          <!-- Roof Truss Dimensions & Posts -->
           <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-5">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Roof Truss Dimensions</h3>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 items-end">
                 <div>
                   <label class="block text-xs font-medium text-slate-600 mb-1">Length (ft)</label>
                   <input type="number" id="inL" step="1" min="10" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
@@ -289,7 +335,7 @@
       </div>
 
       <!-- Step Footer -->
-      <div class="flex justify-end pt-2 no-print">
+      <div class="flex justify-end pt-2">
         <button type="button" data-goto="2" class="goto-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm transition-colors cursor-pointer">
           <span>Next: Structure &amp; Materials</span>
           <iconify-icon icon="lucide:arrow-right" class="text-base"></iconify-icon>
@@ -389,8 +435,8 @@
         <!-- Truss Framing & Girder -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Truss Framing &amp; Side Girder</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
-            <div class="sm:col-span-2">
+          <div class="grid grid-cols-2 gap-3 items-end">
+            <div class="col-span-2">
               <label class="block text-xs font-medium text-slate-600 mb-1">Truss Rafter Angle (Roof Slope Gradient) (°)</label>
               <input type="number" id="inAngle" step="0.5" min="5" max="45" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
             </div>
@@ -423,7 +469,7 @@
                 <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
               </label>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Girder Vertical Height (in)</label>
                 <input type="number" id="inGirderH" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -481,7 +527,7 @@
                 <button type="button" id="btnBrandTop" class="py-2 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer">Top Brand</button>
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Sheet Length (ft)</label>
                 <input type="number" id="inSheetLen" step="1" min="6" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -505,7 +551,7 @@
                 <div class="w-10 h-5 bg-slate-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600 relative"></div>
               </label>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-xs font-medium text-slate-600 mb-1">Gutter Width (inch)</label>
                 <input type="number" id="inGutterW" step="1" min="4" class="calc-input w-full px-3 py-2 text-sm font-semibold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
@@ -528,7 +574,7 @@
       </div>
 
       <!-- Step Footer -->
-      <div class="flex items-center justify-between pt-2 no-print">
+      <div class="flex items-center justify-between pt-2">
         <button type="button" data-goto="1" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
           <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
           <span>Previous: Roof &amp; Dimensions</span>
@@ -573,7 +619,7 @@
       </div>
 
       <!-- Step Footer -->
-      <div class="flex items-center justify-between pt-2 no-print">
+      <div class="flex items-center justify-between pt-2">
         <button type="button" data-goto="2" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
           <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
           <span>Previous: Structure &amp; Materials</span>
@@ -594,14 +640,18 @@
           <h2 class="text-xl font-bold text-slate-900">Step 4: Cost Estimate &amp; Bill of Quantities</h2>
           <p class="text-sm text-slate-500">Complete project summary, cost breakdown, and itemized quotation.</p>
         </div>
-        <div class="flex items-center gap-2 no-print">
+        <div class="flex items-center gap-2 flex-wrap">
           <button type="button" class="btn-export-boq inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-xs transition-colors cursor-pointer">
             <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
             <span>Export CSV</span>
           </button>
-          <button type="button" class="btn-print-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
-            <iconify-icon icon="lucide:printer" class="text-sm"></iconify-icon>
-            <span>Print / PDF Quote</span>
+          <button type="button" class="btn-download-pdf inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:file-down" class="text-sm"></iconify-icon>
+            <span>Download PDF</span>
+          </button>
+          <button type="button" class="btn-share-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:share-2" class="text-sm"></iconify-icon>
+            <span>Share Quote</span>
           </button>
         </div>
       </div>
@@ -632,7 +682,7 @@
 
       <!-- Summary of Works + Cost Breakdown -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between print-break-inside">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs flex flex-col justify-between">
           <div>
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Summary of Works</h3>
             <div class="overflow-x-auto">
@@ -662,7 +712,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs print-break-inside">
+        <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Cost Breakdown by Category</h3>
           <div id="materialChartGrid" class="space-y-2.5"></div>
         </div>
@@ -672,7 +722,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Bill of Quantities</h3>
-          <div class="flex items-center gap-2 no-print flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <select id="boqCategoryFilter" class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 font-medium">
               <option value="all">All Categories</option>
               <option value="pipes">Structural Pipes</option>
@@ -713,7 +763,7 @@
       </div>
 
       <!-- Step Footer -->
-      <div class="flex items-center justify-between pt-2 no-print">
+      <div class="flex items-center justify-between pt-2">
         <button type="button" data-goto="3" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
           <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
           <span>Previous: Market Rates</span>
@@ -734,14 +784,18 @@
           <h2 class="text-xl font-bold text-slate-900">Step 5: Truss Materials Procurement Schedule</h2>
           <p class="text-sm text-slate-500">Dual-unit material quantities ready for purchasing and site delivery.</p>
         </div>
-        <div class="flex items-center gap-2 no-print">
+        <div class="flex items-center gap-2 flex-wrap">
           <button type="button" class="btn-export-sched inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 shadow-xs transition-colors cursor-pointer">
             <iconify-icon icon="lucide:download" class="text-sm"></iconify-icon>
             <span>Export CSV</span>
           </button>
-          <button type="button" class="btn-print-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
-            <iconify-icon icon="lucide:printer" class="text-sm"></iconify-icon>
-            <span>Print / PDF Quote</span>
+          <button type="button" class="btn-download-pdf inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:file-down" class="text-sm"></iconify-icon>
+            <span>Download PDF</span>
+          </button>
+          <button type="button" class="btn-share-quote inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-xs transition-colors cursor-pointer">
+            <iconify-icon icon="lucide:share-2" class="text-sm"></iconify-icon>
+            <span>Share Quote</span>
           </button>
         </div>
       </div>
@@ -749,7 +803,7 @@
       <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-50/70">
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">Procurement Materials List</h3>
-          <input type="text" id="schedSearch" placeholder="Search materials..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48 no-print" />
+          <input type="text" id="schedSearch" placeholder="Search materials..." class="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 w-48" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-xs text-left">
@@ -769,7 +823,7 @@
       </div>
 
       <!-- Step Footer -->
-      <div class="flex items-center justify-between pt-2 no-print">
+      <div class="flex items-center justify-between pt-2">
         <button type="button" data-goto="4" class="goto-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 transition-colors cursor-pointer">
           <iconify-icon icon="lucide:arrow-left" class="text-base"></iconify-icon>
           <span>Previous: Cost Estimate &amp; BOQ</span>
@@ -785,7 +839,7 @@
 
   <script>
     // =========================================================================
-    // 1. BASELINE RATES & DEFAULT STATE
+    // 1. HIDDEN BASELINE RATES & DEFAULT STATE
     // =========================================================================
     const BASELINE_RATES = {
       msPipe: 72,
@@ -806,7 +860,7 @@
       { key: 'giPipe', label: 'GI Pipes & Tubes (per kg)', mode: 'price' },
       { key: 'msPlate', label: 'MS Plate 10mm (per kg)', mode: 'price' },
       { key: 'msFlat', label: 'MS Flat (per kg)', mode: 'price' },
-      { key: 'roofSheet', label: 'Roof Sheet Rate', mode: 'price' },
+      { key: 'roofSheet', label: 'Roof Sheet Rate (per RFT)', mode: 'price' },
       { key: 'pvcHw', label: 'PVC Drainage & Fascia', mode: 'pct' },
       { key: 'paintMat', label: 'Paint & Primer Materials', mode: 'pct' },
       { key: 'hardware', label: 'Hardware, Bolts & Welding Rods', mode: 'pct' },
@@ -862,13 +916,17 @@
       if (!isFinite(val)) return '₹0.00';
       return '₹' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     };
+    const fmtPDF = (val) => {
+      if (!isFinite(val)) return 'Rs. 0.00';
+      return 'Rs. ' + val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
     const fmtNum = (val, dec = 2) => {
       if (!isFinite(val)) return '0';
       return val.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
     };
 
     // =========================================================================
-    // 2. CALCULATION ENGINE
+    // 2. EXACT CALCULATION ENGINE (APP 1G v2)
     // =========================================================================
     function calculateEstimator(s) {
       const {
@@ -1405,7 +1463,7 @@
         }`;
       });
 
-      // Clean 2-column Market Rates Table (₹ prefix for unit rates, % suffix + badge for % change items)
+      // Market Rates Table (₹ prefix for unit prices, % suffix + badge for % increase/decrease)
       document.getElementById('rateTableBody').innerHTML = RATE_META.map(m => {
         if (m.mode === 'pct') {
           return `
@@ -1416,7 +1474,7 @@
               </td>
               <td class="py-3 px-5 text-right">
                 <div class="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-500 overflow-hidden">
-                  <input type="number" data-rate-key="${m.key}" value="${state.currRates[m.key]}" step="1" min="-99" max="500" placeholder="e.g. 10 or -10"
+                  <input type="number" data-rate-key="${m.key}" value="${state.currRates[m.key]}" step="1" min="-99" max="500" placeholder="0"
                     class="rate-input w-24 text-right px-2.5 py-1.5 bg-transparent text-sm font-semibold tabular-nums focus:outline-none" />
                   <span class="px-2.5 py-1.5 bg-slate-100 text-slate-600 text-xs font-bold border-l border-slate-200">%</span>
                 </div>
@@ -1529,8 +1587,11 @@
 
     function renderBoqTable() {
       if (!lastCalc) return;
-      const q = (document.getElementById('boqSearch').value || '').toLowerCase();
-      const cat = document.getElementById('boqCategoryFilter').value;
+      const searchEl = document.getElementById('boqSearch');
+      const catEl = document.getElementById('boqCategoryFilter');
+      const q = (searchEl ? searchEl.value : '').toLowerCase();
+      const cat = catEl ? catEl.value : 'all';
+
       const filtered = lastCalc.boq.filter(item =>
         item.name.toLowerCase().includes(q) && (cat === 'all' || item.cat === cat)
       );
@@ -1551,7 +1612,8 @@
 
     function renderScheduleTable() {
       if (!lastCalc) return;
-      const q = (document.getElementById('schedSearch').value || '').toLowerCase();
+      const searchEl = document.getElementById('schedSearch');
+      const q = (searchEl ? searchEl.value : '').toLowerCase();
       const filtered = lastCalc.schedule.filter(item => item.name.toLowerCase().includes(q));
 
       document.getElementById('scheduleTableBody').innerHTML = filtered.map((item, i) => `
@@ -1567,13 +1629,236 @@
     }
 
     // =========================================================================
-    // 5. EVENT LISTENERS & EXPORTS
+    // 5. ANDROID-FRIENDLY PDF GENERATION, WHATSAPP & SHARE ENGINE
+    // =========================================================================
+    function getActiveChalaLabel() {
+      return state.c3 ? '1-Chala' : state.c4 ? '2-Chala' : state.c5 ? '3-Chala' : '4-Chala';
+    }
+
+    function buildEstimateSummaryText() {
+      if (!lastCalc) return '';
+      const chala = getActiveChalaLabel();
+      const pipeType = `${state.giPipe ? 'GI' : 'MS'} ${state.roundPipe ? 'Round' : 'Square'} Pipe`;
+      const totalMat = lastCalc.heads.trussMat + lastCalc.heads.paintMat + lastCalc.heads.power;
+      const totalLab = lastCalc.heads.trussLab + lastCalc.heads.paintLab;
+
+      return [
+        '*ROOF TRUSS FABRICATION ESTIMATE*',
+        '----------------------------------------',
+        `Roof Style: ${chala} (${state.angle}° slope)`,
+        `Dimensions: ${state.L} ft x ${state.B} ft (+${state.extL} ft L / +${state.extB} ft B ext.)`,
+        `Actual Area: ${fmtNum(lastCalc.areaActual, 0)} SFT | Extended Area: ${fmtNum(lastCalc.areaExt, 0)} SFT`,
+        `Pipe Spec: ${pipeType} | Posts: ${state.postL}L x ${state.postB}B (+${state.midPillar} mid)`,
+        '----------------------------------------',
+        `*TOTAL ESTIMATED COST: ${fmtINR(lastCalc.grandTotal)}*`,
+        `Cost / SFT (Actual): ${fmtINR(lastCalc.costPerSftActual)}`,
+        `Cost / SFT (Extended): ${fmtINR(lastCalc.costPerSftExt)}`,
+        `Materials & Power: ${fmtINR(totalMat)}`,
+        `Fabrication & Painting Labour: ${fmtINR(totalLab)}`,
+        `Structural Steel Weight: ${fmtNum(lastCalc.totalSteelKg, 2)} kg (${(lastCalc.totalSteelKg / 1000).toFixed(2)} MT)`,
+        `Roofing Sheet Weight: ${fmtNum(lastCalc.sheetKg, 2)} kg`
+      ].join('\n');
+    }
+
+    function buildQuotePdfDoc() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('PDF library is still loading. Please check your internet connection and try again.');
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const chala = getActiveChalaLabel();
+      const pipeType = `${state.giPipe ? 'GI' : 'MS'} ${state.roundPipe ? 'Round' : 'Square'} Pipe`;
+      const totalMat = lastCalc.heads.trussMat + lastCalc.heads.paintMat + lastCalc.heads.power;
+      const totalLab = lastCalc.heads.trussLab + lastCalc.heads.paintLab;
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+
+      // Header Banner
+      doc.setFillColor(15, 23, 42);
+      doc.rect(0, 0, 210, 28, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(15);
+      doc.setFont('helvetica', 'bold');
+      doc.text('ROOF TRUSS FABRICATION COST ESTIMATE', 14, 13);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Generated: ${todayStr}  |  ${chala}  |  ${state.L} ft x ${state.B} ft  |  ${pipeType}`, 14, 21);
+
+      // Project Summary Block
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('1. Project Overview & Key Figures', 14, 36);
+
+      doc.autoTable({
+        startY: 39,
+        theme: 'grid',
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
+        headStyles: { fillColor: [79, 70, 229], textColor: 255 },
+        head: [['Parameter', 'Value', 'Cost / Weight Metric', 'Value']],
+        body: [
+          ['Roof Style & Slope', `${chala} (${state.angle} deg)`, 'Total Project Cost', fmtPDF(lastCalc.grandTotal)],
+          ['Truss Dimensions', `${state.L} x ${state.B} ft (+${state.extL}/+${state.extB} ft)`, 'Cost / SFT (Actual)', fmtPDF(lastCalc.costPerSftActual)],
+          ['Actual / Extended Area', `${fmtNum(lastCalc.areaActual, 0)} / ${fmtNum(lastCalc.areaExt, 0)} SFT`, 'Cost / SFT (Extended)', fmtPDF(lastCalc.costPerSftExt)],
+          ['Pipe Material & Shape', pipeType, 'Materials & Power', fmtPDF(totalMat)],
+          ['Posts (L x B + Mid)', `${state.postL} x ${state.postB} (+${state.midPillar} mid)`, 'Total Labour', fmtPDF(totalLab)],
+          ['Post Height', `${state.postH} ft`, 'Structural Steel Weight', `${fmtNum(lastCalc.totalSteelKg, 2)} kg (${(lastCalc.totalSteelKg / 1000).toFixed(2)} MT)`]
+        ]
+      });
+
+      // Summary of Works
+      const worksY = doc.lastAutoTable.finalY + 8;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('2. Summary of Works', 14, worksY);
+      const actArea = Math.max(1, lastCalc.areaActual);
+
+      doc.autoTable({
+        startY: worksY + 3,
+        theme: 'striped',
+        styles: { fontSize: 8.5, cellPadding: 2.3 },
+        headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+        columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } },
+        head: [['Work Head', 'Materials', 'Labour', 'Total', 'Cost / SFT']],
+        body: [
+          ['Terrace Truss Roof', fmtPDF(lastCalc.heads.trussMat), fmtPDF(lastCalc.heads.trussLab), fmtPDF(lastCalc.heads.trussMat + lastCalc.heads.trussLab), fmtPDF((lastCalc.heads.trussMat + lastCalc.heads.trussLab) / actArea)],
+          ['Painting Expense', fmtPDF(lastCalc.heads.paintMat), fmtPDF(lastCalc.heads.paintLab), fmtPDF(lastCalc.heads.paintMat + lastCalc.heads.paintLab), fmtPDF((lastCalc.heads.paintMat + lastCalc.heads.paintLab) / actArea)],
+          ['Power Charges', fmtPDF(lastCalc.heads.power), fmtPDF(0), fmtPDF(lastCalc.heads.power), fmtPDF(lastCalc.heads.power / actArea)],
+          ['TOTAL PROJECT COST', fmtPDF(totalMat), fmtPDF(totalLab), fmtPDF(lastCalc.grandTotal), fmtPDF(lastCalc.costPerSftActual)]
+        ]
+      });
+
+      // Bill of Quantities
+      const boqY = doc.lastAutoTable.finalY + 8;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('3. Bill of Quantities (BOQ)', 14, boqY);
+
+      doc.autoTable({
+        startY: boqY + 3,
+        theme: 'striped',
+        styles: { fontSize: 7.5, cellPadding: 2 },
+        headStyles: { fillColor: [79, 70, 229], textColor: 255 },
+        columnStyles: {
+          0: { cellWidth: 8 },
+          3: { halign: 'right' },
+          4: { halign: 'center' },
+          5: { halign: 'right' },
+          6: { halign: 'right' }
+        },
+        head: [['#', 'Item Description', 'Category', 'Qty', 'Unit', 'Rate', 'Amount']],
+        body: [
+          ...lastCalc.boq.map((item, i) => [
+            i + 1,
+            item.name.replace(/—/g, '-').replace(/×/g, 'x').replace(/–/g, '-'),
+            item.catLabel,
+            fmtNum(item.qty, 2),
+            item.unit,
+            fmtPDF(item.rate),
+            fmtPDF(item.amount)
+          ]),
+          ['', 'TOTAL ESTIMATED PROJECT COST', '', '', '', '', fmtPDF(lastCalc.grandTotal)]
+        ]
+      });
+
+      // Procurement Materials Schedule (New Page)
+      doc.addPage();
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('4. Truss Materials Procurement Schedule (Dual-Unit)', 14, 16);
+
+      doc.autoTable({
+        startY: 20,
+        theme: 'grid',
+        styles: { fontSize: 8, cellPadding: 2.2 },
+        headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+        columnStyles: {
+          0: { cellWidth: 10 },
+          2: { halign: 'right' },
+          3: { halign: 'center' },
+          4: { halign: 'right' },
+          5: { halign: 'center' }
+        },
+        head: [['#', 'Material Description', 'Qty', 'Unit', 'Alt. Qty', 'Unit']],
+        body: lastCalc.schedule.map((item, i) => [
+          i + 1,
+          item.name.replace(/—/g, '-').replace(/×/g, 'x').replace(/–/g, '-'),
+          item.q1 === null ? '-' : fmtNum(item.q1, 2),
+          item.u1 === '—' ? '-' : item.u1,
+          item.q2 === null ? '-' : fmtNum(item.q2, 2),
+          item.u2 === '—' ? '-' : item.u2
+        ])
+      });
+
+      return doc;
+    }
+
+    async function handleExportPdf(preferNativeShare = false) {
+      if (!lastCalc) return;
+      const filename = `Roof_Truss_Estimate_${state.L}x${state.B}ft.pdf`;
+      try {
+        const doc = buildQuotePdfDoc();
+        if (preferNativeShare && navigator.share && navigator.canShare) {
+          const pdfBlob = doc.output('blob');
+          const file = new File([pdfBlob], filename, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Roof Truss Fabrication Estimate',
+              text: `Roof Truss Estimate (${getActiveChalaLabel()}, ${state.L}x${state.B} ft) — Total: ${fmtINR(lastCalc.grandTotal)}`,
+              files: [file]
+            });
+            showToast('PDF shared successfully');
+            return;
+          }
+        }
+        doc.save(filename);
+        showToast('PDF Quote downloaded');
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        showToast(err && err.message ? err.message : 'Could not generate PDF');
+      }
+    }
+
+    function openShareModal() {
+      if (!lastCalc) return;
+      document.getElementById('modalConfigText').textContent = `${getActiveChalaLabel()} • ${state.L}×${state.B} ft`;
+      document.getElementById('modalTotalText').textContent = fmtINR(lastCalc.grandTotal);
+      document.getElementById('modalPerSftText').textContent = fmtINR(lastCalc.costPerSftActual);
+      const modal = document.getElementById('shareModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Estimate summary copied to clipboard');
+      } catch (e) {
+        showToast('Could not copy text');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & EXPORTS
     // =========================================================================
     function showToast(msg) {
       const toast = document.getElementById('toast');
       document.getElementById('toastMsg').textContent = msg;
       toast.classList.remove('translate-y-20', 'opacity-0');
-      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2400);
+      setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2600);
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1660,7 +1945,7 @@
     document.getElementById('boqCategoryFilter').addEventListener('change', renderBoqTable);
     document.getElementById('schedSearch').addEventListener('input', renderScheduleTable);
 
-    // Clean CSV Exports
+    // CSV Exports
     document.querySelectorAll('.btn-export-boq').forEach(btn => {
       btn.addEventListener('click', () => {
         if (!lastCalc) return;
@@ -1701,8 +1986,29 @@
       URL.revokeObjectURL(url);
     }
 
-    document.querySelectorAll('.btn-print-quote').forEach(btn => {
-      btn.addEventListener('click', () => window.print());
+    // Direct PDF Download & Share Modal Buttons
+    document.querySelectorAll('.btn-download-pdf').forEach(btn => {
+      btn.addEventListener('click', () => handleExportPdf(false));
+    });
+    document.querySelectorAll('.btn-share-quote').forEach(btn => {
+      btn.addEventListener('click', openShareModal);
+    });
+    document.getElementById('btnCloseShareModal').addEventListener('click', closeShareModal);
+    document.getElementById('shareModal').addEventListener('click', (e) => {
+      if (e.target.id === 'shareModal') closeShareModal();
+    });
+    document.getElementById('btnModalSharePdf').addEventListener('click', () => {
+      closeShareModal();
+      handleExportPdf(true);
+    });
+    document.getElementById('btnModalWhatsApp').addEventListener('click', () => {
+      const text = encodeURIComponent(buildEstimateSummaryText());
+      window.open(`https://wa.me/?text=${text}`, '_blank', 'noopener,noreferrer');
+      closeShareModal();
+    });
+    document.getElementById('btnModalCopyText').addEventListener('click', () => {
+      copyTextFallback(buildEstimateSummaryText());
+      closeShareModal();
     });
 
     // Init
@@ -1714,3 +2020,4 @@
   </script>
 </body>
 </html>
+
